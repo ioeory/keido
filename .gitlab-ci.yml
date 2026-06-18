@@ -1,0 +1,60 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+
+stages:
+  - test
+  - build
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+
+test:api:
+  stage: test
+  image: golang:1.24-alpine
+  script:
+    - cd api && go test ./...
+
+test:web:
+  stage: test
+  image: node:20-alpine
+  script:
+    - cd web && npm ci && npm run build
+
+build:api:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  needs:
+    - test:api
+    - test:web
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_TAG" api
+    - docker push "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_TAG"
+    - |
+      if echo "$CI_COMMIT_TAG" | grep -qv '-'; then
+        docker tag "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_TAG" "$CI_REGISTRY_IMAGE/api:latest"
+        docker push "$CI_REGISTRY_IMAGE/api:latest"
+      fi
+
+build:web:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  needs:
+    - test:api
+    - test:web
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - docker build --build-arg VITE_API_BASE=/api -t "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_TAG" web
+    - docker push "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_TAG"
+    - |
+      if echo "$CI_COMMIT_TAG" | grep -qv '-'; then
+        docker tag "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_TAG" "$CI_REGISTRY_IMAGE/web:latest"
+        docker push "$CI_REGISTRY_IMAGE/web:latest"
+      fi
