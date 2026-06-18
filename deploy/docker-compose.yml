@@ -1,0 +1,37 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    environment:
+      SITE_HOST: ${SITE_HOST:-localhost}
+    depends_on:
+      - api
+      - web
+    restart: unless-stopped
+
+  api:
+    image: ${KEIDO_API_IMAGE:-ghcr.io/OWNER/keido-api:latest}
+    environment:
+      KEIDO_ADDR: ":8080"
+      KEIDO_DB_DRIVER: sqlite
+      KEIDO_DB_DSN: /data/keido.db
+      KEIDO_JWT_SECRET: ${KEIDO_JWT_SECRET:?required}
+      KEIDO_DATA_DIR: /data
+      KEIDO_SITE_NAME: ${KEIDO_SITE_NAME:-Keido}
+      KEIDO_STORAGE_DRIVER: ${KEIDO_STORAGE_DRIVER:-local}
+    volumes:
+      - keido_data:/data
+    restart: unless-stopped
+
+  web:
+    image: ${KEIDO_WEB_IMAGE:-ghcr.io/OWNER/keido-web:latest}
+    restart: unless-stopped
+
+volumes:
+  keido_data:
+  caddy_data:
