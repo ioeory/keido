@@ -1,0 +1,19 @@
+DROP INDEX IF EXISTS idx_media_uploader_id;
+DROP INDEX IF EXISTS idx_media_post_id;
+DROP INDEX IF EXISTS idx_tasks_owner_id;
+DROP INDEX IF EXISTS idx_tasks_status;
+DROP INDEX IF EXISTS idx_comments_post_id;
+DROP INDEX IF EXISTS idx_posts_author_id;
+DROP INDEX IF EXISTS idx_posts_published_at;
+DROP INDEX IF EXISTS idx_posts_type_status;
+DROP INDEX IF EXISTS idx_posts_slug;
+DROP INDEX IF EXISTS idx_invites_code;
+DROP INDEX IF EXISTS idx_users_role;
+
+DROP TABLE IF EXISTS settings;
+DROP TABLE IF EXISTS media;
+DROP TABLE IF EXISTS tasks;
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS invites;
+DROP TABLE IF EXISTS users;
