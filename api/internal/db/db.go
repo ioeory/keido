@@ -25,12 +25,19 @@ func Open(dsn string) (*sql.DB, error) {
 }
 
 func Migrate(db *sql.DB) error {
-	body, err := migrationsFS.ReadFile("migrations/000001_init.up.sql")
-	if err != nil {
-		return fmt.Errorf("read migration: %w", err)
+	files := []string{
+		"migrations/000001_init.up.sql",
+		"migrations/000002_user_integrations.up.sql",
+		"migrations/000003_post_annotations.up.sql",
 	}
-	if _, err := db.Exec(string(body)); err != nil {
-		return fmt.Errorf("migrate: %w", err)
+	for _, name := range files {
+		body, err := migrationsFS.ReadFile(name)
+		if err != nil {
+			return fmt.Errorf("read migration %s: %w", name, err)
+		}
+		if _, err := db.Exec(string(body)); err != nil {
+			return fmt.Errorf("migrate %s: %w", name, err)
+		}
 	}
 	return nil
 }

@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Trash2 } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Trash2, Users } from 'lucide-vue-next'
 import { api } from '@/lib/api'
 import type { User, UserRole } from '@/types'
+import PageHeader from '@/components/ui/PageHeader.vue'
 import Button from '@/components/ui/Button.vue'
+import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 
+const { t } = useI18n()
 const users = ref<User[]>([])
 const loading = ref(true)
 
 async function load() {
   loading.value = true
   try {
-    users.value = await api.get<User[]>('/admin/users')
+    users.value = await api.getList<User>('/admin/users')
   } finally {
     loading.value = false
   }
@@ -23,7 +28,7 @@ async function updateRole(user: User, role: UserRole) {
 }
 
 async function remove(user: User) {
-  if (!confirm(`Delete user @${user.username}?`)) return
+  if (!confirm(t('admin.deleteUserConfirm', { username: user.username }))) return
   await api.del(`/admin/users/${user.id}`)
   users.value = users.value.filter((u) => u.id !== user.id)
 }
@@ -33,40 +38,41 @@ onMounted(load)
 
 <template>
   <div>
-    <h1 class="mb-6 font-heading text-4xl">Users</h1>
+    <PageHeader :title="t('admin.users')" />
 
-    <div v-if="loading" class="py-12 text-center text-muted">Loading…</div>
-    <div v-else class="overflow-x-auto rounded-lg border border-border">
-      <table class="w-full min-w-[640px] text-sm">
-        <thead class="bg-surface text-left text-muted">
+    <LoadingSkeleton v-if="loading" :lines="3" />
+    <EmptyState v-else-if="users.length === 0" :message="t('admin.noUsers')" :icon="Users" />
+    <div v-else class="keido-table-wrap">
+      <table class="keido-table">
+        <thead>
           <tr>
-            <th class="px-4 py-3 font-medium">Username</th>
-            <th class="px-4 py-3 font-medium">Display name</th>
-            <th class="px-4 py-3 font-medium">Role</th>
-            <th class="px-4 py-3 font-medium">Joined</th>
-            <th class="px-4 py-3 font-medium"></th>
+            <th>{{ t('admin.username') }}</th>
+            <th>{{ t('admin.displayName') }}</th>
+            <th>{{ t('admin.role') }}</th>
+            <th>{{ t('admin.joined') }}</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="user in users" :key="user.id" class="border-t border-border">
-            <td class="px-4 py-3">@{{ user.username }}</td>
-            <td class="px-4 py-3">{{ user.display_name }}</td>
-            <td class="px-4 py-3">
+          <tr v-for="user in users" :key="user.id">
+            <td>@{{ user.username }}</td>
+            <td>{{ user.display_name }}</td>
+            <td>
               <select
-                class="rounded-md border border-border bg-surface px-2 py-1 text-sm"
+                class="keido-select !min-h-9 !w-auto !py-1 text-sm"
                 :value="user.role"
                 @change="updateRole(user, ($event.target as HTMLSelectElement).value as UserRole)"
               >
-                <option value="member">member</option>
-                <option value="author">author</option>
-                <option value="admin">admin</option>
+                <option value="member">{{ t('role.member') }}</option>
+                <option value="author">{{ t('role.author') }}</option>
+                <option value="admin">{{ t('role.admin') }}</option>
               </select>
             </td>
-            <td class="px-4 py-3 text-muted">
+            <td class="text-muted">
               {{ user.created_at ? new Date(user.created_at).toLocaleDateString() : '—' }}
             </td>
-            <td class="px-4 py-3">
-              <Button variant="ghost" size="sm" aria-label="Delete user" @click="remove(user)">
+            <td>
+              <Button variant="ghost" size="sm" :aria-label="t('common.delete')" @click="remove(user)">
                 <Trash2 class="h-4 w-4 text-danger" />
               </Button>
             </td>

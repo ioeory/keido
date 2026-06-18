@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { api } from '@/lib/api'
 import { useAppStore } from '@/stores/app'
+import PageHeader from '@/components/ui/PageHeader.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
+import FormSelect from '@/components/ui/FormSelect.vue'
 import Card from '@/components/ui/Card.vue'
 
 const app = useAppStore()
+const { t } = useI18n()
 
 const settings = ref({
   site_name: '',
@@ -35,7 +39,7 @@ async function save() {
     await api.put('/admin/settings', settings.value)
     app.siteName = settings.value.site_name
     app.siteTagline = settings.value.site_tagline
-    message.value = 'Settings saved'
+    message.value = t('admin.settingsSaved')
   } finally {
     saving.value = false
   }
@@ -44,30 +48,26 @@ async function save() {
 
 <template>
   <div>
-    <h1 class="mb-6 font-heading text-4xl">Settings</h1>
+    <PageHeader :title="t('admin.settings')" />
 
-    <Card padding="md" class="max-w-lg space-y-4">
-      <Input v-model="settings.site_name" label="Site name" />
-      <Input v-model="settings.site_tagline" label="Site tagline" />
+    <Card padding="md" glow class="max-w-lg space-y-4">
+      <Input v-model="settings.site_name" :label="t('admin.siteName')" />
+      <Input v-model="settings.site_tagline" :label="t('admin.siteTagline')" />
 
-      <div class="flex flex-col gap-1.5">
-        <label for="allow-open" class="text-sm font-medium text-muted">Allow open registration</label>
-        <select id="allow-open" v-model="settings.allow_open_register" class="min-h-11 rounded-md border border-border bg-surface px-3 py-2">
-          <option value="true">Yes — creates member accounts</option>
-          <option value="false">No — invite only</option>
-        </select>
-      </div>
+      <FormSelect id="allow-open" v-model="settings.allow_open_register" :label="t('admin.allowOpenRegister')">
+        <option value="true">{{ t('admin.allowOpenYes') }}</option>
+        <option value="false">{{ t('admin.allowOpenNo') }}</option>
+      </FormSelect>
 
-      <div class="flex flex-col gap-1.5">
-        <label for="guest-mod" class="text-sm font-medium text-muted">Guest comment moderation</label>
-        <select id="guest-mod" v-model="settings.guest_comment_moderation" class="min-h-11 rounded-md border border-border bg-surface px-3 py-2">
-          <option value="true">Yes — guest comments need approval</option>
-          <option value="false">No — auto-approve guest comments</option>
-        </select>
-      </div>
+      <FormSelect id="guest-mod" v-model="settings.guest_comment_moderation" :label="t('admin.guestModeration')">
+        <option value="true">{{ t('admin.guestModYes') }}</option>
+        <option value="false">{{ t('admin.guestModNo') }}</option>
+      </FormSelect>
 
       <p v-if="message" class="text-sm text-success">{{ message }}</p>
-      <Button :disabled="saving" @click="save">{{ saving ? 'Saving…' : 'Save settings' }}</Button>
+      <Button :disabled="saving" @click="save">
+        {{ saving ? t('admin.saving') : t('admin.saveSettings') }}
+      </Button>
     </Card>
   </div>
 </template>

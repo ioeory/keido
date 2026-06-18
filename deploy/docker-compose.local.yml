@@ -1,0 +1,20 @@
+# Local development override — build images from source instead of pulling GHCR.
+services:
+  caddy:
+    ports:
+      # Avoid WSL/Windows conflict on :80 (often occupied or proxied incorrectly).
+      - "8888:80"
+
+  api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    image: keido-api:local
+
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: /api
+    image: keido-web:local

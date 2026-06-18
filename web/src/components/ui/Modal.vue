@@ -5,6 +5,7 @@ import Button from './Button.vue'
 defineProps<{
   open: boolean
   title?: string
+  wide?: boolean
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -20,7 +21,10 @@ const emit = defineEmits<{ close: [] }>()
       :aria-label="title"
     >
       <div class="absolute inset-0 bg-black/50" @click="emit('close')" />
-      <div class="relative z-10 w-full max-w-lg rounded-lg border border-border bg-surface p-6 shadow-lg">
+      <div
+        class="relative z-10 w-full rounded-lg border border-border bg-surface p-6 shadow-lg"
+        :class="wide ? 'max-w-2xl' : 'max-w-lg'"
+      >
         <div v-if="title" class="mb-4 flex items-center justify-between">
           <h2 class="font-heading text-2xl">{{ title }}</h2>
           <Button variant="ghost" size="sm" aria-label="Close" @click="emit('close')">

@@ -3,6 +3,7 @@ package handler
 import (
 	"database/sql"
 	"net/http"
+	"reflect"
 
 	"github.com/gin-gonic/gin"
 )
@@ -13,6 +14,15 @@ type APIError struct {
 }
 
 func writeJSON(c *gin.Context, status int, v interface{}) {
+	if v == nil {
+		c.JSON(status, gin.H{})
+		return
+	}
+	val := reflect.ValueOf(v)
+	if val.Kind() == reflect.Slice && val.IsNil() {
+		c.JSON(status, reflect.MakeSlice(val.Type(), 0, 0).Interface())
+		return
+	}
 	c.JSON(status, v)
 }
 

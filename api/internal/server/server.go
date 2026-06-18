@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/keido/keido/api/internal/config"
 	"github.com/keido/keido/api/internal/handler"
+	"github.com/keido/keido/api/internal/integration"
 	"github.com/keido/keido/api/internal/middleware"
 	"github.com/keido/keido/api/internal/model"
 	"github.com/keido/keido/api/internal/storage"
@@ -20,9 +21,12 @@ func New(db *sql.DB, cfg *config.Config, store storage.Storage) *gin.Engine {
 	inviteH := &handler.InviteHandler{DB: db}
 	postH := &handler.PostHandler{DB: db, Cfg: cfg}
 	commentH := &handler.CommentHandler{DB: db, Cfg: cfg}
+	annotationH := &handler.AnnotationHandler{DB: db}
 	taskH := &handler.TaskHandler{DB: db}
 	mediaH := &handler.MediaHandler{DB: db, Storage: store}
 	adminH := &handler.AdminHandler{DB: db}
+	userSettingsH := &handler.UserSettingsHandler{DB: db}
+	integrationH := &handler.IntegrationHandler{DB: db, Telegram: integration.NewTelegramPublisher()}
 
 	api := r.Group("/api")
 
@@ -41,6 +45,22 @@ func New(db *sql.DB, cfg *config.Config, store storage.Storage) *gin.Engine {
 	auth.POST("/logout", authH.Logout)
 	auth.POST("/refresh", authH.Refresh)
 	auth.GET("/me", middleware.RequireLogin(), authH.Me)
+	auth.POST("/change-password", middleware.RequireLogin(), authH.ChangePassword)
+
+	me := api.Group("/me", middleware.RequireLogin())
+	me.GET("/settings", userSettingsH.Get)
+	me.PUT("/settings", userSettingsH.Update)
+	me.GET("/posts/:postId/annotations", annotationH.List)
+	me.POST("/posts/:postId/annotations", annotationH.Create)
+	me.PUT("/posts/:postId/annotations/:id", annotationH.Update)
+	me.DELETE("/posts/:postId/annotations/:id", annotationH.Delete)
+	me.GET("/integrations/im", integrationH.ListIM)
+	me.PUT("/integrations/im/:provider", integrationH.UpdateIM)
+	me.GET("/integrations/task-sync", integrationH.ListTaskSync)
+	me.PUT("/integrations/task-sync/:provider", integrationH.UpdateTaskSync)
+	me.POST("/integrations/task-sync/:provider/sync", integrationH.SyncTasks)
+
+	api.POST("/webhooks/telegram/:userId", integrationH.TelegramWebhook)
 
 	// Author (role >= author)
 	author := api.Group("/author", middleware.RequireRole(model.RoleAuthor))

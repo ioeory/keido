@@ -39,7 +39,7 @@ func setupAuthHandler(t *testing.T) (*AuthHandler, *gin.Engine) {
 func TestRegisterBootstrapAdmin(t *testing.T) {
 	_, r := setupAuthHandler(t)
 
-	body := `{"username":"alice","password":"pass123","display_name":"Alice"}`
+	body := `{"username":"alice","password":"Pass1234","display_name":"Alice"}`
 	req := httptest.NewRequest(http.MethodPost, "/auth/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
@@ -57,7 +57,7 @@ func TestRegisterBootstrapAdmin(t *testing.T) {
 func TestRegisterAndLogin(t *testing.T) {
 	_, r := setupAuthHandler(t)
 
-	body := `{"username":"alice","password":"pass123","display_name":"Alice"}`
+	body := `{"username":"alice","password":"Pass1234","display_name":"Alice"}`
 	req := httptest.NewRequest(http.MethodPost, "/auth/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
@@ -66,7 +66,7 @@ func TestRegisterAndLogin(t *testing.T) {
 		t.Fatalf("register: expected 201, got %d: %s", rec.Code, rec.Body.String())
 	}
 
-	body = `{"username":"alice","password":"pass123"}`
+	body = `{"username":"alice","password":"Pass1234"}`
 	req = httptest.NewRequest(http.MethodPost, "/auth/login", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	rec = httptest.NewRecorder()
@@ -97,7 +97,7 @@ func TestRegisterAndLogin(t *testing.T) {
 
 func TestRegisterDuplicate(t *testing.T) {
 	_, r := setupAuthHandler(t)
-	body := `{"username":"alice","password":"pass123"}`
+	body := `{"username":"alice","password":"Pass1234"}`
 	req := httptest.NewRequest(http.MethodPost, "/auth/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	r.ServeHTTP(httptest.NewRecorder(), req)
@@ -114,7 +114,7 @@ func TestOpenRegisterMember(t *testing.T) {
 	// First user is admin
 	h.DB.Exec("INSERT INTO users (username, password_hash, display_name, role) VALUES ('admin', 'x', 'Admin', 'admin')")
 
-	body := `{"username":"bob","password":"pass123","display_name":"Bob"}`
+	body := `{"username":"bob","password":"Pass1234","display_name":"Bob"}`
 	req := httptest.NewRequest(http.MethodPost, "/auth/register", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()

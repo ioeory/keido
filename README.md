@@ -11,7 +11,7 @@ Self-hosted blog and meme platform with comments, invite-only authors, and a lig
 - **Visibility tiers** — `public`, `password`, or `login`-gated content per post
 - **Multi-author** — authors join via admin-issued invite codes
 - **Task board** — Kanban-style board for admin and authors
-- **Self-hosted** — SQLite + local storage by default; Docker Compose one-command deploy
+- **Self-hosted** — SQLite + local storage by default; S3-compatible object storage optional
 - **Decoupled stack** — Go REST API + Vue 3 SPA behind Caddy
 
 ## Quick Start (Docker Compose)
@@ -57,8 +57,20 @@ Vite dev server proxies `/api` and `/media` to `http://localhost:8080`.
 | `KEIDO_ADDR` | `:8080` | API listen address |
 | `KEIDO_DATA_DIR` | `data` | SQLite DB and uploads directory |
 | `KEIDO_SITE_NAME` | `Keido` | Site display name |
+| `KEIDO_STORAGE_DRIVER` | `local` | `local` or `s3` |
+| `KEIDO_S3_*` | — | S3 endpoint, bucket, keys (see `.env.example`) |
 
 Full deployment variables are documented in [deploy/.env.example](deploy/.env.example).
+
+### Object storage (S3 / MinIO / R2)
+
+Set `KEIDO_STORAGE_DRIVER=s3` and configure bucket credentials in `deploy/.env`. Media URLs default to `/media/...` (API proxies from object storage). For a public CDN or bucket URL, set `KEIDO_S3_PUBLIC_BASE` or `KEIDO_PUBLIC_URL`.
+
+Local MinIO stack (optional):
+
+```bash
+docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.s3.yml --env-file deploy/.env up -d
+```
 
 ## Release Process
 

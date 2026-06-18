@@ -18,7 +18,7 @@ const props = withDefaults(
 
 const classes = computed(() => {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 disabled:pointer-events-none min-h-11'
+    'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-[color,opacity,background-color,border-color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 disabled:pointer-events-none min-h-11 cursor-pointer'
   const sizes = {
     sm: 'px-3 py-1.5 text-sm min-h-9',
     md: 'px-4 py-2 text-sm',

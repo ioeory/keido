@@ -1,18 +1,23 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Check, Trash2 } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Check, Trash2, MessageSquare } from 'lucide-vue-next'
 import { api } from '@/lib/api'
 import type { Comment } from '@/types'
+import PageHeader from '@/components/ui/PageHeader.vue'
 import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
+import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 
+const { t } = useI18n()
 const comments = ref<Comment[]>([])
 const loading = ref(true)
 
 async function load() {
   loading.value = true
   try {
-    comments.value = await api.get<Comment[]>('/admin/comments?status=pending')
+    comments.value = await api.getList<Comment>('/admin/comments?status=pending')
   } finally {
     loading.value = false
   }
@@ -33,12 +38,12 @@ onMounted(load)
 
 <template>
   <div>
-    <h1 class="mb-6 font-heading text-4xl">Comment moderation</h1>
+    <PageHeader :title="t('comment.moderation')" />
 
-    <div v-if="loading" class="py-12 text-center text-muted">Loading…</div>
-    <div v-else-if="comments.length === 0" class="py-12 text-center text-muted">No pending comments.</div>
+    <LoadingSkeleton v-if="loading" :lines="3" />
+    <EmptyState v-else-if="comments.length === 0" :message="t('comment.noPending')" :icon="MessageSquare" />
     <div v-else class="space-y-3">
-      <Card v-for="comment in comments" :key="comment.id" padding="md">
+      <Card v-for="comment in comments" :key="comment.id" padding="md" glow accent>
         <div class="mb-2 flex items-center justify-between text-sm">
           <strong>{{ comment.author_name }}</strong>
           <time class="text-muted">{{ new Date(comment.created_at).toLocaleDateString() }}</time>
@@ -47,11 +52,11 @@ onMounted(load)
         <div class="flex gap-2">
           <Button variant="primary" size="sm" @click="approve(comment.id)">
             <Check class="h-4 w-4" aria-hidden="true" />
-            Approve
+            {{ t('comment.approve') }}
           </Button>
           <Button variant="danger" size="sm" @click="remove(comment.id)">
             <Trash2 class="h-4 w-4" aria-hidden="true" />
-            Delete
+            {{ t('common.delete') }}
           </Button>
         </div>
       </Card>

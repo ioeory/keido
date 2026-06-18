@@ -34,6 +34,10 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		writeBadRequest(c, "username and password required")
 		return
 	}
+	if err := model.ValidatePassword(req.Password); err != nil {
+		writeBadRequest(c, err.Error())
+		return
+	}
 
 	role, err := h.resolveRegisterRole(req.InviteCode)
 	if err != nil {
@@ -212,6 +216,52 @@ func (h *AuthHandler) Me(c *gin.Context) {
 			"display_name": displayName, "role": claims.Role,
 		},
 	})
+}
+
+func (h *AuthHandler) ChangePassword(c *gin.Context) {
+	claims := middleware.GetClaims(c)
+	var req struct {
+		CurrentPassword string `json:"current_password"`
+		NewPassword     string `json:"new_password"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		writeBadRequest(c, "invalid json")
+		return
+	}
+	if req.CurrentPassword == "" || req.NewPassword == "" {
+		writeBadRequest(c, "current and new password required")
+		return
+	}
+	if err := model.ValidatePassword(req.NewPassword); err != nil {
+		writeBadRequest(c, err.Error())
+		return
+	}
+
+	var hash string
+	err := h.DB.QueryRow("SELECT password_hash FROM users WHERE id=?", claims.UserID).Scan(&hash)
+	if err != nil {
+		writeInternal(c, "internal error")
+		return
+	}
+	if !model.CheckPassword(hash, req.CurrentPassword) {
+		writeUnauthorized(c, "current password is incorrect")
+		return
+	}
+	if model.CheckPassword(hash, req.NewPassword) {
+		writeBadRequest(c, "new password must differ from current password")
+		return
+	}
+
+	newHash, err := model.HashPassword(req.NewPassword)
+	if err != nil {
+		writeInternal(c, "internal error")
+		return
+	}
+	if _, err := h.DB.Exec("UPDATE users SET password_hash=? WHERE id=?", newHash, claims.UserID); err != nil {
+		writeInternal(c, "update error")
+		return
+	}
+	writeJSON(c, 200, gin.H{"message": "password updated"})
 }
 
 func generateInviteCode() (string, error) {

@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Plus, Copy, Trash2, Link } from 'lucide-vue-next'
 import { api } from '@/lib/api'
 import type { Invite } from '@/types'
+import PageHeader from '@/components/ui/PageHeader.vue'
 import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 
+const { t } = useI18n()
 const invites = ref<Invite[]>([])
 const creating = ref(false)
 const copied = ref<string | null>(null)
 
 async function load() {
-  invites.value = await api.get<Invite[]>('/admin/invites')
+  invites.value = await api.getList<Invite>('/admin/invites')
 }
 
 async function create() {
@@ -26,7 +30,7 @@ async function create() {
 }
 
 async function remove(id: number) {
-  if (!confirm('Delete unused invite?')) return
+  if (!confirm(t('admin.deleteInviteConfirm'))) return
   await api.del(`/admin/invites/${id}`)
   await load()
 }
@@ -46,44 +50,45 @@ onMounted(load)
 
 <template>
   <div>
-    <div class="mb-6 flex items-center justify-between">
-      <h1 class="font-heading text-4xl">Invites</h1>
-      <Button :disabled="creating" @click="create">
-        <Plus class="h-4 w-4" aria-hidden="true" />
-        {{ creating ? 'Creating…' : 'Create invite' }}
-      </Button>
-    </div>
+    <PageHeader :title="t('admin.invites')">
+      <template #actions>
+        <Button :disabled="creating" @click="create">
+          <Plus class="h-4 w-4" aria-hidden="true" />
+          {{ creating ? t('admin.creating') : t('admin.createInvite') }}
+        </Button>
+      </template>
+    </PageHeader>
 
-    <div v-if="invites.length === 0" class="py-12 text-center text-muted">No invites yet.</div>
+    <EmptyState v-if="invites.length === 0" :message="t('admin.noInvites')" :icon="Link" />
     <div v-else class="space-y-3">
-      <Card v-for="invite in invites" :key="invite.id" padding="md">
+      <Card v-for="invite in invites" :key="invite.id" padding="md" glow>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <code class="text-sm">{{ invite.code }}</code>
+            <code class="rounded bg-background px-2 py-1 text-sm">{{ invite.code }}</code>
             <div class="mt-1 flex flex-wrap gap-2 text-xs text-muted">
-              <span>Expires {{ new Date(invite.expires_at).toLocaleDateString() }}</span>
-              <Badge v-if="invite.used_at" variant="success">Used</Badge>
-              <Badge v-else variant="muted">Available</Badge>
+              <span>{{ t('admin.expires') }} {{ new Date(invite.expires_at).toLocaleDateString() }}</span>
+              <Badge v-if="invite.used_at" variant="success">{{ t('admin.used') }}</Badge>
+              <Badge v-else variant="muted">{{ t('admin.available') }}</Badge>
             </div>
           </div>
           <div class="flex gap-2">
             <Button v-if="!invite.used_at" variant="secondary" size="sm" @click="copyLink(invite.code)">
               <Copy class="h-4 w-4" aria-hidden="true" />
-              {{ copied === invite.code ? 'Copied' : 'Copy link' }}
+              {{ copied === invite.code ? t('studio.copied') : t('admin.copyLink') }}
             </Button>
             <Button
               v-if="!invite.used_at"
               variant="ghost"
               size="sm"
-              aria-label="Delete"
+              :aria-label="t('common.delete')"
               @click="remove(invite.id)"
             >
               <Trash2 class="h-4 w-4 text-danger" />
             </Button>
           </div>
         </div>
-        <p v-if="!invite.used_at" class="mt-2 flex items-center gap-1 text-xs text-muted">
-          <Link class="h-3 w-3" aria-hidden="true" />
+        <p v-if="!invite.used_at" class="mt-2 flex items-center gap-1 break-all text-xs text-muted">
+          <Link class="h-3 w-3 shrink-0" aria-hidden="true" />
           {{ inviteLink(invite.code) }}
         </p>
       </Card>

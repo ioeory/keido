@@ -37,26 +37,27 @@ func (h *PostHandler) ListPublic(c *gin.Context) {
 	author := c.Query("author")
 
 	offset := (page - 1) * size
-	where := "WHERE status='published' AND visibility='public'"
+	where := "WHERE p.status='published' AND p.visibility='public'"
 	args := []interface{}{}
 	if postType != "" {
-		where += " AND type=?"
+		where += " AND p.type=?"
 		args = append(args, postType)
 	}
 	if tag != "" {
-		where += " AND tags LIKE ?"
+		where += " AND p.tags LIKE ?"
 		args = append(args, fmt.Sprintf("%%%s%%", tag))
 	}
 	if author != "" {
-		where += " AND author_id IN (SELECT id FROM users WHERE username=?)"
+		where += " AND p.author_id IN (SELECT id FROM users WHERE username=?)"
 		args = append(args, author)
 	}
 
 	var total int64
-	h.DB.QueryRow("SELECT COUNT(*) FROM posts "+where, args...).Scan(&total)
+	h.DB.QueryRow("SELECT COUNT(*) FROM posts p "+where, args...).Scan(&total)
 
-	query := fmt.Sprintf(`SELECT id, type, title, slug, excerpt, cover_image, tags, created_at, published_at
-		FROM posts %s ORDER BY published_at DESC LIMIT ? OFFSET ?`, where)
+	query := fmt.Sprintf(`SELECT p.id, p.type, p.title, p.slug, p.excerpt, p.cover_image, p.tags, p.created_at, p.published_at,
+		p.author_id, COALESCE(u.username, ''), COALESCE(u.display_name, '')
+		FROM posts p LEFT JOIN users u ON u.id = p.author_id %s ORDER BY p.published_at DESC LIMIT ? OFFSET ?`, where)
 	args = append(args, size, offset)
 	rows, err := h.DB.Query(query, args...)
 	if err != nil {
@@ -67,10 +68,11 @@ func (h *PostHandler) ListPublic(c *gin.Context) {
 
 	posts := []model.Post{}
 	for rows.Next() {
-		var p model.Post
-		var tagsStr string
-		rows.Scan(&p.ID, &p.Type, &p.Title, &p.Slug, &p.Excerpt, &p.CoverImage, &tagsStr, &p.CreatedAt, &p.PublishedAt)
-		p.Tags = json.RawMessage(tagsStr)
+		p, err := h.scanPublicPost(rows)
+		if err != nil {
+			writeInternal(c, "scan error")
+			return
+		}
 		posts = append(posts, p)
 	}
 	writeJSON(c, 200, model.PostListResponse{
@@ -81,18 +83,12 @@ func (h *PostHandler) ListPublic(c *gin.Context) {
 
 func (h *PostHandler) GetBySlug(c *gin.Context) {
 	slug := c.Param("slug")
-	var p model.Post
-	var pwN sql.NullString
-	var tagsStr string
-	err := h.DB.QueryRow(
-		`SELECT id, type, title, slug, body, excerpt, cover_image, author_id,
-		        status, visibility, password_hash, tags, created_at, updated_at, published_at
-		 FROM posts WHERE slug=?`, slug,
-	).Scan(&p.ID, &p.Type, &p.Title, &p.Slug, &p.Body, &p.Excerpt, &p.CoverImage,
-		&p.AuthorID, &p.Status, &p.Visibility, &pwN, &tagsStr,
-		&p.CreatedAt, &p.UpdatedAt, &p.PublishedAt)
-	p.PasswordHash = pwN.String
-	p.Tags = json.RawMessage(tagsStr)
+	p, err := h.scanFullPost(h.DB.QueryRow(
+		`SELECT p.id, p.type, p.title, p.slug, p.body, p.excerpt, p.cover_image, p.author_id,
+		        p.status, p.visibility, p.password_hash, p.tags, p.created_at, p.updated_at, p.published_at,
+		        COALESCE(u.username, ''), COALESCE(u.display_name, '')
+		 FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.slug=?`, slug,
+	))
 	if err == sql.ErrNoRows {
 		writeNotFound(c, "not found")
 		return
@@ -160,24 +156,42 @@ func (h *PostHandler) Unlock(c *gin.Context) {
 	writeJSON(c, 200, gin.H{"message": "unlocked"})
 }
 
-func (h *PostHandler) scanPost(row *sql.Row) (model.Post, error) {
+type rowScanner interface {
+	Scan(dest ...any) error
+}
+
+func (h *PostHandler) scanPublicPost(s rowScanner) (model.Post, error) {
+	var p model.Post
+	var tagsStr string
+	err := s.Scan(&p.ID, &p.Type, &p.Title, &p.Slug, &p.Excerpt, &p.CoverImage, &tagsStr,
+		&p.CreatedAt, &p.PublishedAt, &p.AuthorID, &p.AuthorUsername, &p.AuthorDisplayName)
+	p.Tags = json.RawMessage(tagsStr)
+	return p, err
+}
+
+func (h *PostHandler) scanFullPost(s rowScanner) (model.Post, error) {
 	var p model.Post
 	var pwN sql.NullString
 	var tagsStr string
-	err := row.Scan(&p.ID, &p.Type, &p.Title, &p.Slug, &p.Body, &p.Excerpt, &p.CoverImage,
+	err := s.Scan(&p.ID, &p.Type, &p.Title, &p.Slug, &p.Body, &p.Excerpt, &p.CoverImage,
 		&p.AuthorID, &p.Status, &p.Visibility, &pwN, &tagsStr,
-		&p.CreatedAt, &p.UpdatedAt, &p.PublishedAt)
+		&p.CreatedAt, &p.UpdatedAt, &p.PublishedAt, &p.AuthorUsername, &p.AuthorDisplayName)
 	p.PasswordHash = pwN.String
 	p.Tags = json.RawMessage(tagsStr)
 	return p, err
 }
 
+func (h *PostHandler) scanPost(row *sql.Row) (model.Post, error) {
+	return h.scanFullPost(row)
+}
+
 func (h *PostHandler) Get(c *gin.Context) {
 	id, _ := strconv.ParseInt(c.Param("id"), 10, 64)
 	p, err := h.scanPost(h.DB.QueryRow(
-		`SELECT id, type, title, slug, body, excerpt, cover_image, author_id,
-		        status, visibility, password_hash, tags, created_at, updated_at, published_at
-		 FROM posts WHERE id=?`, id,
+		`SELECT p.id, p.type, p.title, p.slug, p.body, p.excerpt, p.cover_image, p.author_id,
+		        p.status, p.visibility, p.password_hash, p.tags, p.created_at, p.updated_at, p.published_at,
+		        COALESCE(u.username, ''), COALESCE(u.display_name, '')
+		 FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.id=?`, id,
 	))
 	if err != nil {
 		writeNotFound(c, "not found")
@@ -263,6 +277,9 @@ func (h *PostHandler) Create(c *gin.Context) {
 		return
 	}
 	id, _ := result.LastInsertId()
+	if input.Status == "published" {
+		PublishPostToIM(h.DB, nil, claims.UserID, input.Title, input.Body, input.Slug)
+	}
 	writeJSON(c, 201, gin.H{"id": id})
 }
 
@@ -307,6 +324,9 @@ func (h *PostHandler) Update(c *gin.Context) {
 	if _, err := h.DB.Exec(query, args...); err != nil {
 		writeInternal(c, err.Error())
 		return
+	}
+	if input.Status == "published" {
+		PublishPostToIM(h.DB, nil, claims.UserID, input.Title, input.Body, input.Slug)
 	}
 	writeJSON(c, 200, gin.H{"message": "updated"})
 }

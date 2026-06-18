@@ -1,61 +1,54 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { Mail, MessageSquare, Users, Settings } from 'lucide-vue-next'
 import { api } from '@/lib/api'
-import Card from '@/components/ui/Card.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import StatCard from '@/components/ui/StatCard.vue'
 
+const { t } = useI18n()
 const userCount = ref(0)
 const inviteCount = ref(0)
 const pendingComments = ref(0)
 
 onMounted(async () => {
-  const [users, invites, comments] = await Promise.all([
-    api.get<unknown[]>('/admin/users'),
-    api.get<unknown[]>('/admin/invites'),
-    api.get<unknown[]>('/admin/comments?status=pending'),
-  ])
-  userCount.value = users.length
-  inviteCount.value = invites.length
-  pendingComments.value = comments.length
+  try {
+    const [users, invites, comments] = await Promise.all([
+      api.getList<unknown>('/admin/users'),
+      api.getList<unknown>('/admin/invites'),
+      api.getList<unknown>('/admin/comments?status=pending'),
+    ])
+    userCount.value = users.length
+    inviteCount.value = invites.length
+    pendingComments.value = comments.length
+  } catch {
+    /* keep zeros */
+  }
 })
 
 const links = [
-  { to: '/admin/invites', label: 'Manage invites', icon: Mail },
-  { to: '/admin/comments', label: 'Moderate comments', icon: MessageSquare },
-  { to: '/admin/users', label: 'Manage users', icon: Users },
-  { to: '/admin/settings', label: 'Site settings', icon: Settings },
+  { to: '/admin/invites', labelKey: 'admin.manageInvites', icon: Mail },
+  { to: '/admin/comments', labelKey: 'admin.moderateComments', icon: MessageSquare },
+  { to: '/admin/users', labelKey: 'admin.manageUsers', icon: Users },
+  { to: '/admin/settings', labelKey: 'admin.siteSettings', icon: Settings },
 ]
 </script>
 
 <template>
   <div>
-    <h1 class="mb-6 font-heading text-4xl">Admin</h1>
+    <PageHeader :title="t('admin.dashboard')" />
 
     <div class="mb-8 grid gap-4 sm:grid-cols-3">
-      <Card padding="md" class="text-center">
-        <p class="font-heading text-4xl text-accent">{{ userCount }}</p>
-        <p class="text-sm text-muted">Users</p>
-      </Card>
-      <Card padding="md" class="text-center">
-        <p class="font-heading text-4xl text-accent">{{ inviteCount }}</p>
-        <p class="text-sm text-muted">Invites</p>
-      </Card>
-      <Card padding="md" class="text-center">
-        <p class="font-heading text-4xl text-accent">{{ pendingComments }}</p>
-        <p class="text-sm text-muted">Pending comments</p>
-      </Card>
+      <StatCard :value="userCount" :label="t('admin.users')" :icon="Users" />
+      <StatCard :value="inviteCount" :label="t('admin.invites')" :icon="Mail" />
+      <StatCard :value="pendingComments" :label="t('admin.pendingComments')" :icon="MessageSquare" />
     </div>
 
     <div class="flex flex-wrap gap-3">
-      <RouterLink
-        v-for="link in links"
-        :key="link.to"
-        :to="link.to"
-        class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm no-underline hover:border-accent"
-      >
+      <RouterLink v-for="link in links" :key="link.to" :to="link.to" class="panel-link">
         <component :is="link.icon" class="h-4 w-4 text-accent" aria-hidden="true" />
-        {{ link.label }}
+        {{ t(link.labelKey) }}
       </RouterLink>
     </div>
   </div>

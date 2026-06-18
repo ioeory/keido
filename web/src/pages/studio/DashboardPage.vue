@@ -1,68 +1,63 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { FileText, Kanban, MessageSquare, Image } from 'lucide-vue-next'
 import { api } from '@/lib/api'
-import Card from '@/components/ui/Card.vue'
+import type { Task } from '@/types'
+import { asArray } from '@/lib/array'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import StatCard from '@/components/ui/StatCard.vue'
 
+const { t } = useI18n()
 const postCount = ref(0)
 const taskCount = ref(0)
 const pendingComments = ref(0)
 
 onMounted(async () => {
-  const [posts, tasks, comments] = await Promise.all([
-    api.get<unknown[]>('/author/posts'),
-    api.get<{ status: string }[]>('/author/tasks'),
-    api.get<unknown[]>('/admin/comments?status=pending').catch(() => []),
-  ])
-  postCount.value = posts.length
-  taskCount.value = tasks.filter((t) => t.status !== 'done').length
-  pendingComments.value = comments.length
+  try {
+    const [posts, tasks, comments] = await Promise.all([
+      api.getList<unknown>('/author/posts'),
+      api.getList<Task>('/author/tasks'),
+      api.getList<unknown>('/admin/comments?status=pending').catch(() => []),
+    ])
+    postCount.value = posts.length
+    taskCount.value = asArray(tasks).filter((t) => t.status !== 'done').length
+    pendingComments.value = comments.length
+  } catch {
+    /* keep zeros */
+  }
 })
 
 const links = [
-  { to: '/studio/posts', label: 'Manage posts', icon: FileText },
-  { to: '/studio/tasks', label: 'Task board', icon: Kanban },
-  { to: '/studio/media', label: 'Media library', icon: Image },
+  { to: '/studio/posts', labelKey: 'studio.managePosts', icon: FileText },
+  { to: '/studio/tasks', labelKey: 'studio.taskBoard', icon: Kanban },
+  { to: '/studio/media', labelKey: 'studio.mediaLibrary', icon: Image },
 ]
 </script>
 
 <template>
   <div>
-    <h1 class="mb-6 font-heading text-4xl">Studio</h1>
+    <PageHeader :title="t('studio.title')" />
 
     <div class="mb-8 grid gap-4 sm:grid-cols-3">
-      <Card padding="md" class="text-center">
-        <p class="font-heading text-4xl text-accent">{{ postCount }}</p>
-        <p class="text-sm text-muted">Posts</p>
-      </Card>
-      <Card padding="md" class="text-center">
-        <p class="font-heading text-4xl text-accent">{{ taskCount }}</p>
-        <p class="text-sm text-muted">Active tasks</p>
-      </Card>
-      <Card padding="md" class="text-center">
-        <p class="font-heading text-4xl text-accent">{{ pendingComments }}</p>
-        <p class="text-sm text-muted">Pending comments</p>
-      </Card>
+      <StatCard :value="postCount" :label="t('studio.posts')" :icon="FileText" />
+      <StatCard :value="taskCount" :label="t('studio.activeTasks')" :icon="Kanban" />
+      <StatCard :value="pendingComments" :label="t('studio.pendingComments')" :icon="MessageSquare" />
     </div>
 
     <div class="flex flex-wrap gap-3">
-      <RouterLink
-        v-for="link in links"
-        :key="link.to"
-        :to="link.to"
-        class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm no-underline hover:border-accent"
-      >
+      <RouterLink v-for="link in links" :key="link.to" :to="link.to" class="panel-link">
         <component :is="link.icon" class="h-4 w-4 text-accent" aria-hidden="true" />
-        {{ link.label }}
+        {{ t(link.labelKey) }}
       </RouterLink>
       <RouterLink
         v-if="pendingComments > 0"
         to="/admin/comments"
-        class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm no-underline hover:border-accent"
+        class="panel-link"
       >
         <MessageSquare class="h-4 w-4 text-accent" aria-hidden="true" />
-        Moderate comments
+        {{ t('studio.moderateComments') }}
       </RouterLink>
     </div>
   </div>

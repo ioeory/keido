@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture Options</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #f8f9fa; color: #1a1a2e; padding: 40px 24px; max-width: 800px; margin: 0 auto; }
+  h2 { font-size: 1.5rem; margin-bottom: 4px; }
+  .subtitle { color: #6b7280; font-size: 0.95rem; margin-bottom: 28px; }
+  .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+  .option { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 2px solid #e5e7eb; border-radius: 10px; cursor: pointer; transition: border-color 0.2s, background 0.2s; background: #fff; }
+  .option:hover { border-color: #6366f1; background: #f5f3ff; }
+  .option.selected { border-color: #4f46e5; background: #eef2ff; }
+  .letter { width: 36px; height: 36px; border-radius: 50%; background: #e0e7ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+  .option.selected .letter { background: #4f46e5; color: #fff; }
+  .content h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  .content p { color: #6b7280; font-size: 0.9rem; line-height: 1.5; }
+  .section { padding: 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; }
+  .section h3 { font-size: 1.05rem; margin-bottom: 14px; color: #4f46e5; }
+  .pros-cons { display: flex; gap: 24px; flex-wrap: wrap; }
+  .pros-cons > div { flex: 1; min-width: 220px; }
+  .pros-cons h4 { font-size: 0.85rem; margin-bottom: 8px; }
+  .pros h4 { color: #059669; } .cons h4 { color: #dc2626; }
+  .pros-cons ul { padding-left: 18px; font-size: 0.88rem; color: #4b5563; line-height: 1.7; }
+  .feedback { margin-top: 20px; padding: 14px 18px; background: #eef2ff; border-radius: 8px; font-size: 0.88rem; color: #4f46e5; display: none; }
+  .feedback.show { display: block; }
+</style>
+</head>
+<body>
+<h2>Architecture Approaches</h2>
+<p class="subtitle">Go backend on VPS/Docker — three paths to the same goal</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="select(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Monolith + Embedded SPA</h3>
+      <p>Single Go binary serves API + embedded frontend. SQLite (dev/small) or Postgres (scale). Docker single-container deploy.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="select(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>API Backend + Separate Frontend</h3>
+      <p>Go API server + standalone SPA frontend. Two containers via docker-compose, nginx reverse proxy.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="select(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Static Site + Serverless</h3>
+      <p>Static generation for public content, serverless functions for dynamic features. Not ideal for VPS or real-time interactions.</p>
+    </div>
+  </div>
+</div>
+
+<div id="feedback" class="feedback"></div>
+
+<div class="section">
+  <h3>Recommendation: Option A — Monolith + Embedded SPA</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>Pros</h4>
+      <ul>
+        <li>Single binary, single Docker container — trivial deploy</li>
+        <li>SQLite = zero external DB dependencies</li>
+        <li>Embedded frontend avoids CORS, separate build pipelines</li>
+        <li>Fastest iteration for solo development</li>
+        <li>Go stdlib + minimal deps = long-term maintainability</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Cons</h4>
+      <ul>
+        <li>Frontend and backend versioned together</li>
+        <li>SQLite write concurrency limited (fine for personal blog)</li>
+        <li>No horizontal scaling (not needed)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+function select(el) {
+  const was = el.classList.contains('selected');
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  if (!was) el.classList.add('selected');
+  const sel = document.querySelector('.option.selected');
+  const fb = document.getElementById('feedback');
+  if (sel) {
+    fb.textContent = 'You selected: ' + sel.querySelector('h3').textContent + ' — tell Codex in the terminal: "I pick ' + sel.dataset.choice.toUpperCase() + '"';
+    fb.classList.add('show');
+  }
+}
+</script>
+</body>
+</html>

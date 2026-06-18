@@ -36,14 +36,11 @@ func main() {
 		log.Fatalf("migrate: %v", err)
 	}
 
-	var store storage.Storage
-	if cfg.StorageDriver == "s3" {
-		log.Println("storage: s3 not configured in v2 stub; using local")
+	store, err := storage.NewFromConfig(cfg)
+	if err != nil {
+		log.Fatalf("storage: %v", err)
 	}
-	store = storage.NewLocalStorage(
-		filepath.Join(cfg.DataDir, "uploads"),
-		fmt.Sprintf("http://localhost%s", cfg.Addr),
-	)
+	log.Printf("storage: %s", cfg.StorageDriver)
 
 	r := server.New(database, cfg, store)
 	fmt.Printf("keido api starting on %s\n", cfg.Addr)

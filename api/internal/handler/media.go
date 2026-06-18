@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"io"
+	"mime"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -44,11 +45,19 @@ func (h *MediaHandler) Upload(c *gin.Context) {
 	defer file.Close()
 
 	ext := filepath.Ext(header.Filename)
+	mimeType := header.Header.Get("Content-Type")
+	if mimeType == "" && ext != "" {
+		mimeType = mime.TypeByExtension(ext)
+	}
+	if mimeType == "" {
+		mimeType = "application/octet-stream"
+	}
+
 	key := fmt.Sprintf("%s/%s%s", time.Now().Format("2006/01"), uuid.New().String(), ext)
 
 	meta := storage.MediaMeta{
 		Key:      key,
-		MimeType: header.Header.Get("Content-Type"),
+		MimeType: mimeType,
 		Size:     header.Size,
 	}
 
@@ -123,7 +132,8 @@ func (h *MediaHandler) Delete(c *gin.Context) {
 func (h *MediaHandler) ServeMedia(c *gin.Context) {
 	key := strings.TrimPrefix(c.Param("filepath"), "/")
 	if key == "" {
-		key = c.Param("key")
+		c.Status(404)
+		return
 	}
 	reader, err := h.Storage.Get(c.Request.Context(), key)
 	if err != nil {
@@ -131,6 +141,10 @@ func (h *MediaHandler) ServeMedia(c *gin.Context) {
 		return
 	}
 	defer reader.Close()
+
+	if ct := mime.TypeByExtension(filepath.Ext(key)); ct != "" {
+		c.Header("Content-Type", ct)
+	}
 	c.Header("Cache-Control", "public, max-age=31536000")
-	io.CopyN(c.Writer, reader, 100<<20)
+	_, _ = io.Copy(c.Writer, reader)
 }

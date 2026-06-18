@@ -1,7 +1,12 @@
 import { defineStore } from 'pinia'
 import { api } from '@/lib/api'
-import router from '@/router'
+import { useAppStore } from './app'
 import type { User, UserRole } from '@/types'
+
+async function navigate(path: string) {
+  const { default: router } = await import('@/router')
+  await router.push(path)
+}
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -31,7 +36,8 @@ export const useAuthStore = defineStore('auth', {
     async login(username: string, password: string) {
       const data = await api.post<{ user: User }>('/auth/login', { username, password })
       this.user = data.user
-      router.push('/')
+      await useAppStore().loadUserSettings()
+      await navigate('/')
     },
 
     async register(
@@ -46,13 +52,13 @@ export const useAuthStore = defineStore('auth', {
         display_name,
         invite_code: invite_code || undefined,
       })
-      router.push('/login')
+      await navigate('/login')
     },
 
     async logout() {
       await api.post('/auth/logout')
       this.user = null
-      router.push('/')
+      await navigate('/')
     },
   },
 })

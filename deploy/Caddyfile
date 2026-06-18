@@ -1,0 +1,14 @@
+# Local WSL/dev: bind :80 without automatic HTTPS redirect.
+# For production with a real domain, use Caddyfile.example instead.
+:80 {
+    encode gzip zstd
+    handle /api/* {
+        reverse_proxy api:8080
+    }
+    handle /media/* {
+        reverse_proxy api:8080
+    }
+    handle {
+        reverse_proxy web:80
+    }
+}

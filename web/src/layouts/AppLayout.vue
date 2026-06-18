@@ -1,102 +1,141 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
-import { Sun, Moon, Monitor, PenLine, Shield, User, LogIn, LogOut } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
+import { Sun, Moon, Monitor, PenLine, Shield, User, LogIn, LogOut, Menu, X } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import Button from '@/components/ui/Button.vue'
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 
 const auth = useAuthStore()
 const app = useAppStore()
 const route = useRoute()
+const { t } = useI18n()
+const mobileOpen = ref(false)
 
 const themeIcon = computed(() => {
-  if (app.theme === 'dark') return Moon
-  if (app.theme === 'light') return Sun
+  if (app.themeMode === 'dark') return Moon
+  if (app.themeMode === 'light') return Sun
   return Monitor
 })
 
+const navItems = [
+  { to: '/', labelKey: 'nav.feed', match: (p: string) => p === '/' },
+  { to: '/articles', labelKey: 'nav.articles', match: (p: string) => p === '/articles' },
+  { to: '/memes', labelKey: 'nav.memes', match: (p: string) => p === '/memes' },
+]
+
 function cycleTheme() {
   const order = ['light', 'dark', 'system'] as const
-  const idx = order.indexOf(app.theme as typeof order[number])
-  app.setTheme(order[(idx + 1) % order.length])
+  const idx = order.indexOf(app.themeMode as typeof order[number])
+  app.setThemeMode(order[(idx + 1) % order.length])
+}
+
+function navClass(active: boolean) {
+  return ['nav-link', active ? 'nav-link-active' : 'text-foreground'].join(' ')
+}
+
+function closeMobile() {
+  mobileOpen.value = false
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-background text-foreground">
-    <header class="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <RouterLink to="/" class="font-heading text-2xl font-semibold no-underline">
-          {{ app.siteName }}
-        </RouterLink>
+  <div class="min-h-dvh bg-background text-foreground">
+    <a href="#main-content" class="skip-link">{{ t('nav.skipToContent') }}</a>
 
-        <nav class="hidden items-center gap-1 sm:flex" aria-label="Main">
-          <RouterLink
-            to="/"
-            class="rounded-md px-3 py-2 text-sm no-underline hover:bg-background"
-            :class="{ 'text-accent': route.path === '/' }"
+    <header class="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:gap-4">
+        <div class="flex min-w-0 items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            class="sm:hidden"
+            :aria-label="mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')"
+            :aria-expanded="mobileOpen"
+            @click="mobileOpen = !mobileOpen"
           >
-            Feed
+            <X v-if="mobileOpen" class="h-5 w-5" />
+            <Menu v-else class="h-5 w-5" />
+          </Button>
+          <RouterLink to="/" class="truncate font-heading text-xl font-semibold no-underline sm:text-2xl">
+            {{ app.siteName }}
           </RouterLink>
+        </div>
+
+        <nav class="hidden items-center gap-0.5 sm:flex" aria-label="Main">
           <RouterLink
-            to="/articles"
-            class="rounded-md px-3 py-2 text-sm no-underline hover:bg-background"
-            :class="{ 'text-accent': route.path === '/articles' }"
+            v-for="item in navItems"
+            :key="item.to"
+            :to="item.to"
+            :class="navClass(item.match(route.path))"
           >
-            Articles
-          </RouterLink>
-          <RouterLink
-            to="/memes"
-            class="rounded-md px-3 py-2 text-sm no-underline hover:bg-background"
-            :class="{ 'text-accent': route.path === '/memes' }"
-          >
-            Memes
+            {{ t(item.labelKey) }}
           </RouterLink>
         </nav>
 
-        <div class="flex items-center gap-1">
-          <Button variant="ghost" size="sm" aria-label="Toggle theme" @click="cycleTheme">
+        <div class="flex shrink-0 items-center gap-1">
+          <LanguageSwitcher />
+          <Button variant="ghost" size="sm" :aria-label="t('nav.toggleTheme')" @click="cycleTheme">
             <component :is="themeIcon" class="h-4 w-4" />
           </Button>
 
           <template v-if="auth.isLoggedIn">
-            <RouterLink v-if="auth.isAuthor" to="/studio" class="no-underline">
+            <RouterLink v-if="auth.isAuthor" to="/studio" class="no-underline" @click="closeMobile">
               <Button variant="ghost" size="sm">
                 <PenLine class="h-4 w-4" />
-                <span class="hidden sm:inline">Studio</span>
+                <span class="hidden md:inline">{{ t('nav.studio') }}</span>
               </Button>
             </RouterLink>
-            <RouterLink v-if="auth.isAdmin" to="/admin" class="no-underline">
+            <RouterLink v-if="auth.isAdmin" to="/admin" class="no-underline" @click="closeMobile">
               <Button variant="ghost" size="sm">
                 <Shield class="h-4 w-4" />
-                <span class="hidden sm:inline">Admin</span>
+                <span class="hidden md:inline">{{ t('nav.admin') }}</span>
               </Button>
             </RouterLink>
-            <RouterLink to="/account" class="no-underline">
+            <RouterLink to="/account" class="no-underline" @click="closeMobile">
               <Button variant="ghost" size="sm">
                 <User class="h-4 w-4" />
-                <span class="hidden sm:inline">Account</span>
+                <span class="hidden md:inline">{{ t('nav.account') }}</span>
               </Button>
             </RouterLink>
-            <Button variant="ghost" size="sm" aria-label="Logout" @click="auth.logout()">
+            <Button variant="ghost" size="sm" :aria-label="t('nav.logout')" @click="auth.logout()">
               <LogOut class="h-4 w-4" />
             </Button>
           </template>
           <template v-else>
-            <RouterLink to="/login" class="no-underline">
+            <RouterLink to="/login" class="no-underline" @click="closeMobile">
               <Button variant="ghost" size="sm">
                 <LogIn class="h-4 w-4" />
-                Login
+                <span class="hidden sm:inline">{{ t('nav.login') }}</span>
               </Button>
             </RouterLink>
           </template>
         </div>
       </div>
+
+      <nav
+        v-if="mobileOpen"
+        class="border-t border-border bg-surface px-4 py-3 sm:hidden"
+        aria-label="Mobile"
+      >
+        <div class="flex flex-col gap-1">
+          <RouterLink
+            v-for="item in navItems"
+            :key="item.to"
+            :to="item.to"
+            :class="navClass(item.match(route.path))"
+            @click="closeMobile"
+          >
+            {{ t(item.labelKey) }}
+          </RouterLink>
+        </div>
+      </nav>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-8">
-      <p v-if="app.siteTagline" class="mb-6 text-center text-sm text-muted">{{ app.siteTagline }}</p>
+    <main id="main-content" class="mx-auto max-w-5xl px-4 py-8" tabindex="-1">
+      <p v-if="app.siteTagline" class="site-tagline mb-6 text-center text-sm text-muted">{{ app.siteTagline }}</p>
       <RouterView />
     </main>
   </div>

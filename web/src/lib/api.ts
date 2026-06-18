@@ -1,4 +1,5 @@
 import { ApiError, type ApiErrorBody } from '@/types'
+import { asArray } from '@/lib/array'
 
 const BASE = '/api'
 
@@ -39,6 +40,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   get: <T>(path: string) => request<T>(path),
+  getList: <T>(path: string) => request<T[] | null>(path).then(asArray),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, {
       method: 'POST',

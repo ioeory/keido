@@ -10,8 +10,10 @@ type Post struct {
 	Body         string          `json:"body"`
 	Excerpt      string          `json:"excerpt"`
 	CoverImage   string          `json:"cover_image"`
-	AuthorID     int64           `json:"author_id"`
-	Status       string          `json:"status"`
+	AuthorID          int64           `json:"author_id"`
+	AuthorUsername    string          `json:"author_username,omitempty"`
+	AuthorDisplayName string          `json:"author_display_name,omitempty"`
+	Status            string          `json:"status"`
 	Visibility   string          `json:"visibility"`
 	PasswordHash string          `json:"-"`
 	Tags         json.RawMessage `json:"tags"`

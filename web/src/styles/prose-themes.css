@@ -1,0 +1,187 @@
+/* Prose semantic colors per code/syntax theme — headings, links, quotes, inline code */
+
+html[data-code-theme="tokyo-night"] .prose-markdown {
+  --prose-heading: #7aa2f7;
+  --prose-link: #7dcfff;
+  --prose-strong: #bb9af7;
+  --prose-quote: #9ece6a;
+  --prose-code-fg: #7dcfff;
+  --prose-code-bg: #1a1b26;
+  --prose-pre-bg: #1a1b26;
+  --prose-pre-border: #292e42;
+}
+
+html[data-code-theme="monokai"] .prose-markdown {
+  --prose-heading: #a6e22e;
+  --prose-link: #66d9ef;
+  --prose-strong: #f92672;
+  --prose-quote: #e6db74;
+  --prose-code-fg: #f8f8f2;
+  --prose-code-bg: #3e3d32;
+  --prose-pre-bg: #272822;
+  --prose-pre-border: #49483e;
+}
+
+html[data-code-theme="nord"] .prose-markdown {
+  --prose-heading: #88c0d0;
+  --prose-link: #81a1c1;
+  --prose-strong: #eceff4;
+  --prose-quote: #a3be8c;
+  --prose-code-fg: #d8dee9;
+  --prose-code-bg: #3b4252;
+  --prose-pre-bg: #2e3440;
+  --prose-pre-border: #434c5e;
+}
+
+html[data-code-theme="github"] .prose-markdown {
+  --prose-heading: #1f2328;
+  --prose-link: #0969da;
+  --prose-strong: #1f2328;
+  --prose-quote: #57606a;
+  --prose-code-fg: #24292f;
+  --prose-code-bg: #f6f8fa;
+  --prose-pre-bg: #f6f8fa;
+  --prose-pre-border: #d0d7de;
+}
+
+html[data-theme="dark"][data-code-theme="github"] .prose-markdown {
+  --prose-heading: #e6edf3;
+  --prose-link: #4493f8;
+  --prose-strong: #e6edf3;
+  --prose-quote: #8b949e;
+  --prose-code-fg: #e6edf3;
+  --prose-code-bg: #161b22;
+  --prose-pre-bg: #0d1117;
+  --prose-pre-border: #30363d;
+}
+
+html[data-code-theme="one-dark"] .prose-markdown {
+  --prose-heading: #61afef;
+  --prose-link: #56b6c2;
+  --prose-strong: #e06c75;
+  --prose-quote: #98c379;
+  --prose-code-fg: #abb2bf;
+  --prose-code-bg: #21252b;
+  --prose-pre-bg: #282c34;
+  --prose-pre-border: #3e4451;
+}
+
+html[data-code-theme="terminal"] .prose-markdown {
+  --prose-heading: #4ade80;
+  --prose-link: #22c55e;
+  --prose-strong: #bbf7d0;
+  --prose-quote: #6b9e7a;
+  --prose-code-fg: #4ade80;
+  --prose-code-bg: #052e16;
+  --prose-pre-bg: #0a0f0a;
+  --prose-pre-border: #14532d;
+}
+
+html[data-theme="light"][data-code-theme="terminal"] .prose-markdown {
+  --prose-heading: #15803d;
+  --prose-link: #16a34a;
+  --prose-strong: #052e16;
+  --prose-quote: #3f6212;
+  --prose-code-fg: #166534;
+  --prose-code-bg: #dcfce7;
+  --prose-pre-bg: #ecfdf5;
+  --prose-pre-border: #86efac;
+}
+
+.prose-markdown :where(h1, h2, h3, h4) {
+  color: var(--prose-heading, var(--keido-foreground));
+}
+
+.prose-markdown :where(a) {
+  color: var(--prose-link, var(--keido-accent));
+}
+
+.prose-markdown :where(strong) {
+  color: var(--prose-strong, var(--keido-foreground));
+}
+
+.prose-markdown :where(blockquote) {
+  border-left: 3px solid var(--prose-link, var(--keido-accent));
+  padding-left: 1rem;
+  color: var(--prose-quote, var(--keido-muted));
+  font-style: italic;
+}
+
+.prose-markdown :where(code):not(.hljs) {
+  color: var(--prose-code-fg, var(--keido-accent));
+  background: var(--prose-code-bg, var(--keido-accent-soft));
+}
+
+.prose-markdown .code-block-wrap {
+  margin: 1.25rem 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--prose-pre-border, var(--keido-border));
+  overflow: hidden;
+  background: var(--prose-pre-bg, var(--keido-surface));
+}
+
+.prose-markdown .code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--prose-pre-border, var(--keido-border));
+  background: color-mix(in srgb, var(--prose-pre-bg, var(--keido-surface)) 85%, var(--keido-foreground) 5%);
+}
+
+.prose-markdown .code-lang {
+  font-family: ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: lowercase;
+  color: var(--keido-muted);
+  letter-spacing: 0.04em;
+}
+
+.prose-markdown .code-block-pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.prose-markdown .code-block-pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.prose-markdown :where(pre):not(.code-block-pre) {
+  background: var(--prose-pre-bg, var(--keido-surface));
+  border-color: var(--prose-pre-border, var(--keido-border));
+}
+
+.prose-markdown :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.prose-markdown :where(th, td) {
+  border: 1px solid var(--keido-border);
+  padding: 0.5rem 0.75rem;
+}
+
+.prose-markdown :where(th) {
+  background: var(--keido-accent-soft);
+  color: var(--prose-heading, var(--keido-foreground));
+}
+
+.prose-markdown :where(hr) {
+  border: none;
+  border-top: 1px solid var(--keido-border);
+  margin: 2rem 0;
+}
+
+.prose-markdown :where(img) {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--keido-border);
+}

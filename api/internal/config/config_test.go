@@ -34,3 +34,13 @@ func TestLoadEnvOverride(t *testing.T) {
 		t.Fatalf("SiteName = %q", cfg.SiteName)
 	}
 }
+
+func TestValidateStorageS3MissingBucket(t *testing.T) {
+	t.Setenv("KEIDO_STORAGE_DRIVER", "s3")
+	t.Setenv("KEIDO_JWT_SECRET", "test-secret-key-at-least-32-bytes-long")
+	t.Setenv("KEIDO_S3_BUCKET", "")
+	_, err := config.Load()
+	if err == nil {
+		t.Fatal("expected error for s3 without bucket")
+	}
+}

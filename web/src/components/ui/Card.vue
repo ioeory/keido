@@ -5,10 +5,14 @@ withDefaults(
   defineProps<{
     padding?: 'sm' | 'md' | 'lg'
     hover?: boolean
+    glow?: boolean
+    accent?: boolean
   }>(),
   {
     padding: 'md',
     hover: false,
+    glow: false,
+    accent: false,
   },
 )
 </script>
@@ -17,11 +21,13 @@ withDefaults(
   <div
     v-bind="$attrs"
     :class="[
-      'rounded-lg border border-border bg-surface shadow-sm',
+      'keido-card rounded-lg border border-border bg-surface shadow-sm',
+      glow && 'keido-card-glow',
+      accent && 'keido-card-accent',
       padding === 'sm' && 'p-4',
       padding === 'md' && 'p-6',
       padding === 'lg' && 'p-8',
-      hover && 'transition-shadow hover:shadow-md',
+      hover && 'transition-all duration-200 hover:border-accent/40 hover:shadow-md',
       $attrs.class,
     ]"
   >

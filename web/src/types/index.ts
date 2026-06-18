@@ -17,6 +17,8 @@ export interface Post {
   excerpt: string
   cover_image: string
   author_id?: number
+  author_username?: string
+  author_display_name?: string
   status?: string
   visibility?: string
   tags: string[] | string
@@ -42,6 +44,16 @@ export interface Comment {
   is_approved: boolean
   created_at: string
   children?: Comment[]
+}
+
+export interface PostAnnotation {
+  id: number
+  post_id: number
+  user_id: number
+  quote: string
+  body: string
+  created_at: string
+  updated_at: string
 }
 
 export interface Task {

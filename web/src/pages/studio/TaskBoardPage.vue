@@ -1,21 +1,31 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Plus, Trash2 } from 'lucide-vue-next'
 import { api } from '@/lib/api'
 import type { Task } from '@/types'
+import PageHeader from '@/components/ui/PageHeader.vue'
 import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
+import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
 
+const { t } = useI18n()
 const tasks = ref<Task[]>([])
 const newTitle = ref('')
 const columns = ['todo', 'doing', 'done'] as const
 const loading = ref(true)
 
+const columnLabels: Record<string, string> = {
+  todo: 'task.todo',
+  doing: 'task.doing',
+  done: 'task.done',
+}
+
 async function load() {
   loading.value = true
   try {
-    tasks.value = await api.get<Task[]>('/author/tasks')
+    tasks.value = await api.getList<Task>('/author/tasks')
   } finally {
     loading.value = false
   }
@@ -51,28 +61,28 @@ onMounted(load)
 
 <template>
   <div>
-    <h1 class="mb-6 font-heading text-4xl">Task board</h1>
+    <PageHeader :title="t('studio.taskBoard')" />
 
     <div class="mb-6 flex gap-2">
       <input
         v-model="newTitle"
         type="text"
-        placeholder="New task…"
-        class="min-h-11 flex-1 rounded-md border border-border bg-surface px-3 py-2"
+        :placeholder="t('studio.newTask')"
+        class="keido-select flex-1"
         @keyup.enter="add"
       />
       <Button @click="add">
         <Plus class="h-4 w-4" aria-hidden="true" />
-        Add
+        {{ t('studio.add') }}
       </Button>
     </div>
 
-    <div v-if="loading" class="py-12 text-center text-muted">Loading…</div>
+    <LoadingSkeleton v-if="loading" :lines="3" />
     <div v-else class="grid gap-4 md:grid-cols-3">
-      <div v-for="col in columns" :key="col" class="rounded-lg bg-background p-3">
-        <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">{{ col }}</h2>
+      <div v-for="col in columns" :key="col" class="kanban-col">
+        <h2 class="kanban-col-title">{{ t(columnLabels[col]) }}</h2>
         <div class="space-y-2">
-          <Card v-for="task in forCol(col)" :key="task.id" padding="sm">
+          <Card v-for="task in forCol(col)" :key="task.id" padding="sm" glow>
             <p class="mb-2 text-sm">{{ task.title }}</p>
             <div class="flex items-center justify-between gap-2">
               <Badge variant="muted">{{ task.priority }}</Badge>
@@ -82,9 +92,11 @@ onMounted(load)
                   :value="task.status"
                   @change="move(task, ($event.target as HTMLSelectElement).value as Task['status'])"
                 >
-                  <option v-for="c in columns.filter((c) => c !== task.status)" :key="c" :value="c">{{ c }}</option>
+                  <option v-for="c in columns.filter((c) => c !== task.status)" :key="c" :value="c">
+                    {{ t(columnLabels[c]) }}
+                  </option>
                 </select>
-                <Button variant="ghost" size="sm" aria-label="Delete" @click="remove(task.id)">
+                <Button variant="ghost" size="sm" :aria-label="t('common.delete')" @click="remove(task.id)">
                   <Trash2 class="h-4 w-4 text-danger" />
                 </Button>
               </div>

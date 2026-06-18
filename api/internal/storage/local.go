@@ -2,7 +2,6 @@ package storage
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -10,7 +9,7 @@ import (
 
 type LocalStorage struct {
 	baseDir string
-	baseURL string
+	baseURL string // empty = relative /media/… URLs
 }
 
 func NewLocalStorage(baseDir, baseURL string) *LocalStorage {
@@ -40,5 +39,5 @@ func (s *LocalStorage) Delete(ctx context.Context, key string) error {
 }
 
 func (s *LocalStorage) URL(key string) string {
-	return fmt.Sprintf("%s/media/%s", s.baseURL, key)
+	return MediaURL(key, s.baseURL, "")
 }

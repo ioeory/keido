@@ -57,6 +57,53 @@ For a public domain, set `SITE_HOST` to your FQDN. Caddy obtains and renews Let'
 
 For local development, keep `SITE_HOST=localhost` and use plain HTTP on port 80.
 
+## Local WSL / Dev (build from source)
+
+Use `sudo docker` if your user cannot access the Docker socket directly, or if the
+`desktop-linux` context fails with `protocol not available` in WSL.
+
+1. Prepare config (first time only):
+
+   ```bash
+   cp deploy/.env.example deploy/.env
+   # Edit KEIDO_JWT_SECRET: openssl rand -hex 32
+   cp deploy/Caddyfile.local deploy/Caddyfile
+   ```
+
+2. Start with helper scripts:
+
+   ```bash
+   chmod +x deploy/local-up.sh deploy/local-down.sh
+   ./deploy/local-up.sh
+   ```
+
+   Or run compose directly:
+
+   ```bash
+   sudo docker compose \
+     -f deploy/docker-compose.yml \
+     -f deploy/docker-compose.local.yml \
+     --env-file deploy/.env \
+     up -d --build
+   ```
+
+3. Open **http://localhost:8888** (not port 80 — WSL/Windows often has a conflict on `:80`).
+
+4. Stop:
+
+   ```bash
+   ./deploy/local-down.sh
+   # or: sudo docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.local.yml --env-file deploy/.env down
+   ```
+
+5. Logs:
+
+   ```bash
+   sudo docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.local.yml logs -f
+   ```
+
+`deploy/docker-compose.local.yml` builds `keido-api:local` and `keido-web:local` from source instead of pulling GHCR images.
+
 ## Updating
 
 Pull new images and recreate containers:
@@ -82,6 +129,7 @@ Add `build` contexts to `deploy/docker-compose.yml` or override images with loca
 
 | Symptom | Check |
 |---------|-------|
+| `404 page not found` on `http://localhost` | WSL/Windows port 80 conflict — use **http://localhost:8888** with `docker-compose.local.yml` |
 | 502 on `/api/*` | `docker compose logs api` — JWT secret set? volume writable? |
 | Blank page on routes | Web container running; Caddy proxies `/` to `web:80` |
 | Cookies not persisting | Access site via the same host configured in `SITE_HOST` |
