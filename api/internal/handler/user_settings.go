@@ -16,7 +16,8 @@ var allowedUserSettings = map[string]bool{
 	"theme_style":   true,
 	"theme_mode":    true,
 	"code_theme":    true,
-	"theme_custom":  true,
+	"theme_custom":    true,
+	"theme_background": true,
 }
 
 func (h *UserSettingsHandler) Get(c *gin.Context) {

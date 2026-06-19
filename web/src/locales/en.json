@@ -108,7 +108,6 @@
     "dark": "Dark",
     "system": "System",
     "custom": "Custom",
-    "customize": "Customize colors",
     "customizeHint": "Changes preview live. Saved to your account when logged in.",
     "startCustomize": "Start customizing",
     "resetToPreset": "Reset to {name}",
@@ -125,7 +124,17 @@
     "tokenPrimary": "Primary",
     "tokenDanger": "Danger",
     "tokenSuccess": "Success",
-    "tokenRing": "Focus ring"
+    "tokenRing": "Focus ring",
+    "backgroundHint": "Set a site-wide background image and adjust the theme overlay so text stays readable.",
+    "backgroundUrlPlaceholder": "Image URL or /media/... path",
+    "backgroundUpload": "Upload image",
+    "backgroundUploading": "Uploading…",
+    "backgroundUploadFailed": "Upload failed. Try again.",
+    "backgroundClear": "Clear background",
+    "backgroundPasteHint": "Paste from clipboard or upload an image file",
+    "backgroundOverlay": "Overlay opacity",
+    "backgroundOverlayHint": "Higher values look more like a solid theme; lower values show more of the image",
+    "backgroundPreview": "Preview"
   },
   "codeTheme": {
     "selected": "Code theme: {name}",

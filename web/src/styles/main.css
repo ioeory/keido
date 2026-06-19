@@ -31,6 +31,38 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html[data-bg-image="true"]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image: var(--keido-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    pointer-events: none;
+  }
+
+  html[data-bg-image="true"]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--keido-background);
+    opacity: var(--keido-bg-overlay, 0.82);
+    pointer-events: none;
+  }
+
+  html[data-bg-image="true"] body {
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  html[data-bg-image="true"] .layout-root {
+    background-color: transparent !important;
+  }
+
   html[data-theme-style="terminal"],
   html[data-theme-style="tokyo-night"],
   html[data-theme-style="custom"] {
@@ -1105,6 +1137,112 @@
     .appearance-syntax-card {
       transition: none;
     }
+  }
+
+  .appearance-bg-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .appearance-bg-lead {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--keido-muted);
+  }
+
+  .appearance-bg-preview {
+    position: relative;
+    height: 5.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--keido-border);
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+  }
+
+  .appearance-bg-preview::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--keido-background);
+    opacity: var(--preview-overlay, 0.82);
+  }
+
+  .appearance-bg-preview-label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    margin: 0.5rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.6875rem;
+    font-family: var(--font-mono);
+    color: var(--keido-foreground);
+    background: color-mix(in srgb, var(--keido-surface) 88%, transparent);
+    border: 1px solid var(--keido-border);
+  }
+
+  .appearance-bg-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .appearance-bg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .appearance-bg-error {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--keido-danger);
+  }
+
+  .appearance-bg-note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--keido-muted);
+  }
+
+  .appearance-bg-overlay {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+  }
+
+  .appearance-bg-overlay-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--keido-foreground);
+  }
+
+  .appearance-bg-overlay-value {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--keido-muted);
+  }
+
+  .appearance-bg-slider {
+    width: 100%;
+    accent-color: var(--keido-accent);
+  }
+
+  .appearance-bg-slider:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .appearance-bg-overlay-hint {
+    font-size: 0.75rem;
+    color: var(--keido-muted);
+    line-height: 1.4;
   }
 
   .post-hero {

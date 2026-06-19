@@ -1,6 +1,7 @@
-# Data
+# Data & runtime
 data/
 *.db
+*.db-*
 
 # API
 api/bin/
@@ -9,10 +10,32 @@ api/bin/
 web/node_modules/
 web/dist/
 
-# Env
+# Environment
 .env
+.env.*
+!.env.example
 deploy/.env
 
-# IDE
+# Logs & temp
+*.log
+npm-debug.log*
+tmp/
+temp/
+
+# OS & editor
+.DS_Store
+Thumbs.db
 .idea/
 .vscode/
+*.swp
+*~
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Cursor / local tooling (optional)
+.cursor/
+
+# Agent design docs (local drafts)
+docs/superpowers/

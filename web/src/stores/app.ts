@@ -20,6 +20,15 @@ import {
   tokensForMode,
 } from '@/lib/themeCustom'
 import { clearFontOverrides } from '@/lib/themeFonts'
+import {
+  applyThemeBackground,
+  clearThemeBackground,
+  loadThemeBackgroundFromStorage,
+  parseThemeBackground,
+  saveThemeBackgroundToStorage,
+  serializeThemeBackground,
+  type ThemeBackgroundConfig,
+} from '@/lib/themeBackground'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type { ThemeStyle, PresetThemeStyle }
@@ -41,6 +50,7 @@ function applyTheme(
   style: ThemeStyle,
   codeTheme: CodeTheme,
   custom: CustomThemeConfig | null,
+  background: ThemeBackgroundConfig | null,
 ) {
   const root = document.documentElement
   const resolved = resolveTheme(mode)
@@ -53,11 +63,14 @@ function applyTheme(
   clearCustomTokens(root)
   clearFontOverrides(root)
   applyCustomThemeOptions(root, null)
+  clearThemeBackground(root)
 
   if (style === 'custom' && custom) {
     applyCustomTokens(root, tokensForMode(custom, resolved))
     applyCustomThemeOptions(root, custom)
   }
+
+  applyThemeBackground(root, background)
 
   void loadCodeThemeStyles(codeTheme, resolved)
 }
@@ -71,6 +84,7 @@ export const useAppStore = defineStore('app', {
       'dark',
     themeStyle: (localStorage.getItem('keido-theme-style') as ThemeStyle) || 'terminal',
     themeCustom: loadCustomFromStorage(),
+    themeBackground: loadThemeBackgroundFromStorage(),
     codeTheme: (localStorage.getItem('keido-code-theme') as CodeTheme) || 'tokyo-night',
     locale: (localStorage.getItem('keido-locale') as Locale) || 'zh',
     settingsLoaded: false,
@@ -78,10 +92,10 @@ export const useAppStore = defineStore('app', {
 
   actions: {
     initTheme() {
-      applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom)
+      applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom, this.themeBackground)
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
         if (this.themeMode === 'system') {
-          applyTheme('system', this.themeStyle, this.codeTheme, this.themeCustom)
+          applyTheme('system', this.themeStyle, this.codeTheme, this.themeCustom, this.themeBackground)
         }
       })
     },
@@ -90,7 +104,7 @@ export const useAppStore = defineStore('app', {
       this.themeMode = mode
       localStorage.setItem('keido-theme-mode', mode)
       localStorage.setItem('keido-theme', mode)
-      applyTheme(mode, this.themeStyle, this.codeTheme, this.themeCustom)
+      applyTheme(mode, this.themeStyle, this.codeTheme, this.themeCustom, this.themeBackground)
       this.persistUserSettings()
     },
 
@@ -101,7 +115,7 @@ export const useAppStore = defineStore('app', {
         this.themeCustom = null
         localStorage.removeItem('keido-theme-custom')
       }
-      applyTheme(this.themeMode, style, this.codeTheme, this.themeCustom)
+      applyTheme(this.themeMode, style, this.codeTheme, this.themeCustom, this.themeBackground)
       this.persistUserSettings()
     },
 
@@ -115,14 +129,21 @@ export const useAppStore = defineStore('app', {
         this.themeCustom = null
         localStorage.removeItem('keido-theme-custom')
       }
-      applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom)
+      applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom, this.themeBackground)
+      this.persistUserSettings()
+    },
+
+    setThemeBackground(background: ThemeBackgroundConfig | null) {
+      this.themeBackground = background?.imageUrl ? background : null
+      saveThemeBackgroundToStorage(this.themeBackground)
+      applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom, this.themeBackground)
       this.persistUserSettings()
     },
 
     setCodeTheme(theme: CodeTheme) {
       this.codeTheme = theme
       localStorage.setItem('keido-code-theme', theme)
-      applyTheme(this.themeMode, this.themeStyle, theme, this.themeCustom)
+      applyTheme(this.themeMode, this.themeStyle, theme, this.themeCustom, this.themeBackground)
       this.persistUserSettings()
     },
 
@@ -164,7 +185,12 @@ export const useAppStore = defineStore('app', {
         if (data.locale && ['en', 'zh'].includes(data.locale)) {
           this.setLocale(data.locale as Locale, false)
         }
-        applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom)
+        const bg = parseThemeBackground(data.theme_background)
+        if ('theme_background' in data) {
+          this.themeBackground = bg
+          saveThemeBackgroundToStorage(bg)
+        }
+        applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom, this.themeBackground)
         this.settingsLoaded = true
       } catch {
         /* guest or offline */
@@ -184,6 +210,7 @@ export const useAppStore = defineStore('app', {
         } else {
           payload.theme_custom = ''
         }
+        payload.theme_background = serializeThemeBackground(this.themeBackground)
         await api.put('/me/settings', payload)
       } catch {
         /* ignore when not logged in */

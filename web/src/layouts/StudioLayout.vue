@@ -28,7 +28,7 @@ function isActive(link: (typeof links)[number]) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-background pb-16 md:pb-0">
+  <div class="layout-root min-h-screen pb-16 md:pb-0">
     <header class="border-b border-border bg-surface/95 backdrop-blur">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <div class="flex items-center gap-3">

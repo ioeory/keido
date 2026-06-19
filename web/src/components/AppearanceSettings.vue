@@ -14,6 +14,7 @@ import { getCodeThemeDef } from '@/lib/codeThemes'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import ThemePicker from '@/components/ThemePicker.vue'
 import ThemeCustomizer from '@/components/ThemeCustomizer.vue'
+import BackgroundSettings from '@/components/BackgroundSettings.vue'
 import CodeThemePicker from '@/components/CodeThemePicker.vue'
 
 const app = useAppStore()
@@ -221,6 +222,13 @@ function selectMode(mode: ThemeMode) {
     </div>
 
     <div class="appearance-modules">
+      <div class="appearance-module appearance-module-wide">
+        <div class="appearance-module-head">
+          <span class="appearance-module-path">display/background</span>
+        </div>
+        <BackgroundSettings />
+      </div>
+
       <div class="appearance-module appearance-module-wide">
         <div class="appearance-module-head">
           <span class="appearance-module-path">tokens/custom</span>

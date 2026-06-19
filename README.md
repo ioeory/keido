@@ -12,7 +12,7 @@ Self-hosted blog and quick-note platform with comments, invite-only authors, and
 - **Visibility tiers** — `public`, `password`, or `login`-gated content per post
 - **Multi-author** — authors join via admin-issued invite codes
 - **Task board** — Kanban-style board for admin and authors
-- **Themes** — terminal, classic, ocean, Tokyo Night, plus custom colors and code highlighting
+- **Themes** — terminal, classic, ocean, Tokyo Night, custom colors, **custom background image with overlay opacity**, and code highlighting
 - **Self-hosted** — SQLite + local storage by default; S3-compatible object storage optional
 - **Decoupled stack** — Go REST API + Vue 3 SPA behind Caddy
 
@@ -41,6 +41,8 @@ go run ./cmd/server
 
 The API listens on `:8080` by default. Data is stored under `./data/`.
 
+Database migrations are embedded in `api/internal/db/migrations/` and applied automatically on startup.
+
 ### Web (Vue 3 + Vite)
 
 ```bash
@@ -50,6 +52,20 @@ npm run dev
 ```
 
 Vite dev server proxies `/api` and `/media` to `http://localhost:8080`.
+
+### Appearance settings
+
+Signed-in users can persist preferences under **Account → Appearance**:
+
+| Setting | Storage key | Notes |
+|---------|-------------|--------|
+| Theme preset / custom tokens | `theme_style`, `theme_custom` | CSS variables applied on `<html>` |
+| Light / dark / system | `theme_mode` | |
+| Code highlighting | `code_theme` | |
+| **Background image** | `theme_background` | JSON: `{ "imageUrl", "overlayOpacity" }` — overlay keeps text readable |
+| Locale | `locale` | `en` / `zh` |
+
+Background images can be uploaded (author media) or set via URL. Overlay opacity is stored locally and synced to the account when logged in.
 
 ### Environment Variables
 
@@ -102,11 +118,12 @@ Stable tags (no `-rc`/`-beta` suffix) also receive the `:latest` tag.
 
 ```text
 keido/
-├── api/          Go REST API
-├── web/          Vue 3 SPA
-├── deploy/       Docker Compose + Caddy config
-├── docs/         Deployment and design docs
-└── LICENSE       MIT
+├── api/                    Go REST API
+│   └── internal/db/migrations/   SQLite migrations (embedded)
+├── web/                    Vue 3 SPA
+├── deploy/                 Docker Compose + Caddy config
+├── docs/                   Deployment and design docs
+└── LICENSE                 MIT
 ```
 
 ## Contributing

@@ -46,7 +46,7 @@ function closeMobile() {
 </script>
 
 <template>
-  <div class="min-h-dvh bg-background text-foreground">
+  <div class="layout-root min-h-dvh text-foreground">
     <a href="#main-content" class="skip-link">{{ t('nav.skipToContent') }}</a>
 
     <header class="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">

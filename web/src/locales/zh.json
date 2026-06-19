@@ -108,7 +108,6 @@
     "dark": "深色",
     "system": "跟随系统",
     "custom": "自定义",
-    "customize": "自定义配色",
     "customizeHint": "调整颜色后实时预览；登录后自动保存到账户。",
     "startCustomize": "开始自定义",
     "resetToPreset": "恢复为 {name}",
@@ -125,7 +124,17 @@
     "tokenPrimary": "主色",
     "tokenDanger": "危险色",
     "tokenSuccess": "成功色",
-    "tokenRing": "焦点环"
+    "tokenRing": "焦点环",
+    "backgroundHint": "设置全站背景图，并调节主题色遮罩透明度以保证文字可读。",
+    "backgroundUrlPlaceholder": "图片 URL 或 /media/... 路径",
+    "backgroundUpload": "上传图片",
+    "backgroundUploading": "上传中…",
+    "backgroundUploadFailed": "上传失败，请重试",
+    "backgroundClear": "清除背景",
+    "backgroundPasteHint": "可粘贴剪贴板中的图片，或拖拽上传",
+    "backgroundOverlay": "遮罩透明度",
+    "backgroundOverlayHint": "数值越高背景越接近纯色，越低则图片越清晰",
+    "backgroundPreview": "预览"
   },
   "codeTheme": {
     "selected": "代码配色：{name}",
