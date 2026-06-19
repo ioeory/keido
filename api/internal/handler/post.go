@@ -56,7 +56,8 @@ func (h *PostHandler) ListPublic(c *gin.Context) {
 	h.DB.QueryRow("SELECT COUNT(*) FROM posts p "+where, args...).Scan(&total)
 
 	query := fmt.Sprintf(`SELECT p.id, p.type, p.title, p.slug, p.excerpt, p.cover_image, p.tags, p.created_at, p.published_at,
-		p.author_id, COALESCE(u.username, ''), COALESCE(u.display_name, '')
+		p.author_id, COALESCE(u.username, ''), COALESCE(u.display_name, ''),
+		CASE WHEN p.type='meme' THEN p.body ELSE '' END
 		FROM posts p LEFT JOIN users u ON u.id = p.author_id %s ORDER BY p.published_at DESC LIMIT ? OFFSET ?`, where)
 	args = append(args, size, offset)
 	rows, err := h.DB.Query(query, args...)
@@ -164,7 +165,7 @@ func (h *PostHandler) scanPublicPost(s rowScanner) (model.Post, error) {
 	var p model.Post
 	var tagsStr string
 	err := s.Scan(&p.ID, &p.Type, &p.Title, &p.Slug, &p.Excerpt, &p.CoverImage, &tagsStr,
-		&p.CreatedAt, &p.PublishedAt, &p.AuthorID, &p.AuthorUsername, &p.AuthorDisplayName)
+		&p.CreatedAt, &p.PublishedAt, &p.AuthorID, &p.AuthorUsername, &p.AuthorDisplayName, &p.Body)
 	p.Tags = json.RawMessage(tagsStr)
 	return p, err
 }

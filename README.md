@@ -1,16 +1,18 @@
 # Keido
 
-Self-hosted blog and meme platform with comments, invite-only authors, and a lightweight task board.
+Self-hosted blog and quick-note platform with comments, invite-only authors, and a lightweight task board.
 
 **License:** [MIT](LICENSE)
 
 ## Features
 
-- **Blog & Meme posts** — long-form Markdown blogs and short meme posts with optional images
+- **Articles & Notes** — long-form Markdown articles and short notes (随记) with optional images
 - **Comments** — single-level threading; guest comments require moderation
+- **Private annotations** — logged-in readers can highlight and annotate posts for themselves
 - **Visibility tiers** — `public`, `password`, or `login`-gated content per post
 - **Multi-author** — authors join via admin-issued invite codes
 - **Task board** — Kanban-style board for admin and authors
+- **Themes** — terminal, classic, ocean, Tokyo Night, plus custom colors and code highlighting
 - **Self-hosted** — SQLite + local storage by default; S3-compatible object storage optional
 - **Decoupled stack** — Go REST API + Vue 3 SPA behind Caddy
 
@@ -25,7 +27,7 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
 
 Visit `/register` to create the bootstrap admin account.
 
-See [docs/DEPLOY.md](docs/DEPLOY.md) for TLS, updates, and troubleshooting.
+See [docs/DEPLOY.md](docs/DEPLOY.md) for TLS, S3, updates, and troubleshooting.
 
 ## Development Setup
 
@@ -72,9 +74,17 @@ Local MinIO stack (optional):
 docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.s3.yml --env-file deploy/.env up -d
 ```
 
+See [docs/DEPLOY.md](docs/DEPLOY.md#s3--object-storage) for a production checklist.
+
 ## Release Process
 
-1. Ensure `go test ./...` (in `api/`) and `npm run build` (in `web/`) pass.
+1. Ensure tests pass:
+
+   ```bash
+   cd api && go test ./...
+   cd web && npm run build
+   ```
+
 2. Tag a semver release:
 
    ```bash
@@ -83,8 +93,8 @@ docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.s3.yml --en
    ```
 
 3. CI builds and pushes container images:
-   - **GitHub Actions** → `ghcr.io/<owner>/keido-api` and `keido-web`
-   - **GitLab CI** → `$CI_REGISTRY_IMAGE/api` and `/web`
+   - **GitHub Actions** (`.github/workflows/release.yml`) → `ghcr.io/<owner>/keido-api` and `keido-web`
+   - **GitLab CI** (`.gitlab-ci.yml`) → `$CI_REGISTRY_IMAGE/api` and `/web`
 
 Stable tags (no `-rc`/`-beta` suffix) also receive the `:latest` tag.
 

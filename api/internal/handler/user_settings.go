@@ -12,10 +12,11 @@ type UserSettingsHandler struct {
 }
 
 var allowedUserSettings = map[string]bool{
-	"locale":       true,
-	"theme_style":  true,
-	"theme_mode":   true,
-	"code_theme":   true,
+	"locale":        true,
+	"theme_style":   true,
+	"theme_mode":    true,
+	"code_theme":    true,
+	"theme_custom":  true,
 }
 
 func (h *UserSettingsHandler) Get(c *gin.Context) {

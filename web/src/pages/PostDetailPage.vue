@@ -18,6 +18,7 @@ import Button from '@/components/ui/Button.vue'
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { mediaUrl } from '@/lib/mediaUrl'
+import { postTypeLabelKey } from '@/lib/postLabels'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -104,7 +105,7 @@ onMounted(load)
   <article v-if="post" class="mx-auto max-w-3xl" :class="{ 'max-w-2xl': isMeme }">
     <header class="post-hero mb-8">
       <div class="mb-4 flex flex-wrap items-center gap-2">
-        <Badge>{{ post.type }}</Badge>
+        <Badge>{{ t(postTypeLabelKey(post.type)) }}</Badge>
         <VisibilityBadge :visibility="post.visibility" />
         <router-link
           v-for="tag in tags"
@@ -145,7 +146,11 @@ onMounted(load)
       <div v-if="post.cover_image" class="keido-media-frame mb-6 overflow-hidden">
         <img :src="mediaUrl(post.cover_image)" alt="" class="w-full object-contain" />
       </div>
-      <p v-if="memeCaption" class="mb-8 text-center text-lg leading-relaxed text-muted">
+      <p
+        v-if="memeCaption"
+        class="meme-caption"
+        :class="post.cover_image ? 'meme-caption-below' : 'meme-caption-primary'"
+      >
         {{ memeCaption }}
       </p>
     </template>
@@ -200,6 +205,28 @@ onMounted(load)
 </template>
 
 <style scoped>
+.meme-caption {
+  margin: 0 0 2rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.meme-caption-primary {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--keido-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--keido-surface) 75%, var(--keido-background));
+  font-size: clamp(1.0625rem, 2.5vw, 1.375rem);
+  color: var(--keido-foreground);
+}
+
+.meme-caption-below {
+  text-align: center;
+  font-size: 1.125rem;
+  color: var(--keido-muted);
+}
+
 .annotation-selection-bar {
   position: sticky;
   bottom: 1rem;

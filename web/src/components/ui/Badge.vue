@@ -12,10 +12,10 @@ withDefaults(
     :class="[
       'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium uppercase tracking-wide',
       variant === 'default' && 'bg-accent-soft text-accent',
-      variant === 'accent' && 'bg-accent text-white',
+      variant === 'accent' && 'bg-accent text-on-accent',
       variant === 'muted' && 'bg-background text-muted border border-border',
-      variant === 'success' && 'bg-success/10 text-success',
-      variant === 'warning' && 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
+      variant === 'success' && 'bg-success/12 text-success border border-success/25',
+      variant === 'warning' && 'bg-accent-soft text-accent border border-accent/20',
     ]"
   >
     <slot />

@@ -12,6 +12,7 @@ import VisibilityBadge from '@/components/VisibilityBadge.vue'
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PostQuickEditModal from '@/components/PostQuickEditModal.vue'
+import { deleteConfirmKey, postStatusLabelKey, postTypeLabelKey } from '@/lib/postLabels'
 
 const { t } = useI18n()
 const posts = ref<Post[]>([])
@@ -28,10 +29,10 @@ async function load() {
   }
 }
 
-async function remove(id: number) {
-  if (!confirm(t('post.deleteConfirm'))) return
-  await api.del(`/author/posts/${id}`)
-  posts.value = posts.value.filter((p) => p.id !== id)
+async function remove(post: Post) {
+  if (!confirm(t(deleteConfirmKey(post.type)))) return
+  await api.del(`/author/posts/${post.id}`)
+  posts.value = posts.value.filter((p) => p.id !== post.id)
 }
 
 function openQuickEdit(post: Post) {
@@ -97,9 +98,11 @@ onMounted(load)
                 <span v-if="post.type !== 'meme'" class="text-xs text-muted">{{ post.slug }}</span>
               </div>
             </td>
-            <td><Badge>{{ post.type }}</Badge></td>
+            <td><Badge>{{ t(postTypeLabelKey(post.type)) }}</Badge></td>
             <td>
-              <Badge :variant="post.status === 'published' ? 'success' : 'warning'">{{ post.status }}</Badge>
+              <Badge :variant="post.status === 'published' ? 'success' : 'warning'">
+                {{ t(postStatusLabelKey(post.status)) }}
+              </Badge>
             </td>
             <td><VisibilityBadge :visibility="post.visibility" /></td>
             <td class="text-muted">{{ new Date(post.created_at).toLocaleDateString() }}</td>
@@ -122,7 +125,7 @@ onMounted(load)
                 >
                   <ExternalLink class="h-4 w-4" />
                 </RouterLink>
-                <Button variant="ghost" size="sm" :aria-label="t('post.delete')" @click="remove(post.id)">
+                <Button variant="ghost" size="sm" :aria-label="t('post.delete')" @click="remove(post)">
                   <Trash2 class="h-4 w-4 text-danger" />
                 </Button>
               </div>

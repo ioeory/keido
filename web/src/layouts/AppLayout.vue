@@ -14,6 +14,10 @@ const route = useRoute()
 const { t } = useI18n()
 const mobileOpen = ref(false)
 
+const isFeedRoute = computed(() =>
+  ['feed', 'articles', 'memes'].includes(String(route.name)),
+)
+
 const themeIcon = computed(() => {
   if (app.themeMode === 'dark') return Moon
   if (app.themeMode === 'light') return Sun
@@ -135,7 +139,7 @@ function closeMobile() {
     </header>
 
     <main id="main-content" class="mx-auto max-w-5xl px-4 py-8" tabindex="-1">
-      <p v-if="app.siteTagline" class="site-tagline mb-6 text-center text-sm text-muted">{{ app.siteTagline }}</p>
+      <p v-if="app.siteTagline && !isFeedRoute" class="site-tagline mb-6 text-center text-sm text-muted">{{ app.siteTagline }}</p>
       <RouterView />
     </main>
   </div>

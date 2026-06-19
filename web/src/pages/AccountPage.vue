@@ -26,7 +26,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import Badge from '@/components/ui/Badge.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
-import ThemePicker from '@/components/ThemePicker.vue'
+import AppearanceSettings from '@/components/AppearanceSettings.vue'
 
 const auth = useAuthStore()
 const { t } = useI18n()
@@ -271,10 +271,7 @@ const studioLinks = [
       </div>
     </Card>
 
-    <Card padding="md" glow class="space-y-4">
-      <h2 class="font-heading text-xl">{{ t('account.appearance') }}</h2>
-      <ThemePicker />
-    </Card>
+    <AppearanceSettings />
 
     <Card v-if="auth.isAuthor" padding="md" glow class="space-y-4">
       <h2 class="font-heading text-xl">{{ t('account.integrations') }}</h2>

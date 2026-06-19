@@ -42,7 +42,7 @@ function onInput(e: Event) {
         :type="inputType"
         :value="modelValue"
         :placeholder="placeholder"
-        class="min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-base text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+        class="keido-input min-h-11 w-full rounded-md border border-border bg-surface px-3 py-2 text-base text-foreground placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
         :class="{ 'pr-11': isPassword }"
         v-bind="attrs"
         :aria-invalid="error ? 'true' : undefined"

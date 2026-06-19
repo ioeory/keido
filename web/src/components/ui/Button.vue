@@ -25,10 +25,10 @@ const classes = computed(() => {
     lg: 'px-6 py-3 text-base',
   }
   const variants = {
-    primary: 'bg-primary text-background hover:opacity-90',
-    secondary: 'bg-surface border border-border text-foreground hover:bg-background',
+    primary: 'bg-accent text-on-accent hover:opacity-90 shadow-sm',
+    secondary: 'bg-surface border border-border text-foreground hover:border-accent/35 hover:bg-background',
     ghost: 'text-muted hover:text-foreground hover:bg-surface',
-    danger: 'bg-danger text-white hover:opacity-90',
+    danger: 'bg-danger text-on-accent hover:opacity-92',
   }
   return [base, sizes[props.size], variants[props.variant]].join(' ')
 })

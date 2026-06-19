@@ -1,4 +1,4 @@
-import type { ThemeStyle } from '@/stores/app'
+import type { PresetThemeStyle } from '@/lib/themeCustom'
 
 export type ResolvedTheme = 'light' | 'dark'
 
@@ -13,7 +13,7 @@ export interface ThemePreviewColors {
 }
 
 export interface ThemeDefinition {
-  id: ThemeStyle
+  id: PresetThemeStyle
   labelKey: string
   descKey: string
   fontSample: 'mono' | 'sans' | 'hand'
@@ -28,22 +28,22 @@ export const THEME_DEFINITIONS: ThemeDefinition[] = [
     descKey: 'theme.terminalDesc',
     fontSample: 'mono',
     light: {
-      background: '#f0fdf4',
-      surface: '#ecfdf5',
-      border: '#86efac',
+      background: '#f6f8f6',
+      surface: '#ffffff',
+      border: '#e4e8e4',
       prompt: '#16a34a',
-      command: '#052e16',
+      command: '#1c1917',
       string: '#15803d',
-      palette: ['#0a0f0a', '#14532d', '#16a34a', '#22c55e', '#4ade80', '#86efac', '#052e16', '#dc2626'],
+      palette: ['#0c0f0c', '#14532d', '#16a34a', '#22c55e', '#4ade80', '#78716c', '#ffffff', '#dc2626'],
     },
     dark: {
-      background: '#0a0f0a',
-      surface: '#0f1a0f',
-      border: '#14532d',
+      background: '#0c0f0c',
+      surface: '#141814',
+      border: '#2a332a',
       prompt: '#4ade80',
-      command: '#d1fae5',
-      string: '#22c55e',
-      palette: ['#0a0f0a', '#052e16', '#14532d', '#22c55e', '#4ade80', '#6b9e7a', '#d1fae5', '#f87171'],
+      command: '#e7e5e4',
+      string: '#4ade80',
+      palette: ['#0c0f0c', '#14532d', '#22c55e', '#4ade80', '#6ee7b7', '#a8a29e', '#e7e5e4', '#f87171'],
     },
   },
   {
@@ -55,19 +55,19 @@ export const THEME_DEFINITIONS: ThemeDefinition[] = [
       background: '#fafafa',
       surface: '#ffffff',
       border: '#e4e4e7',
-      prompt: '#ec4899',
+      prompt: '#db2777',
       command: '#18181b',
       string: '#059669',
-      palette: ['#09090b', '#fce7f3', '#ec4899', '#f472b6', '#71717a', '#e4e4e7', '#ffffff', '#dc2626'],
+      palette: ['#18181b', '#fce7f3', '#db2777', '#f472b6', '#71717a', '#e4e4e7', '#ffffff', '#dc2626'],
     },
     dark: {
       background: '#09090b',
       surface: '#18181b',
-      border: '#27272a',
+      border: '#3f3f46',
       prompt: '#f472b6',
       command: '#fafafa',
       string: '#34d399',
-      palette: ['#09090b', '#500724', '#18181b', '#f472b6', '#ec4899', '#a1a1aa', '#fafafa', '#f87171'],
+      palette: ['#09090b', '#500724', '#18181b', '#f472b6', '#db2777', '#a1a1aa', '#fafafa', '#f87171'],
     },
   },
   {
@@ -76,22 +76,22 @@ export const THEME_DEFINITIONS: ThemeDefinition[] = [
     descKey: 'theme.oceanDesc',
     fontSample: 'sans',
     light: {
-      background: '#f0f9ff',
+      background: '#f8fafc',
       surface: '#ffffff',
-      border: '#bae6fd',
+      border: '#e2e8f0',
       prompt: '#0284c7',
-      command: '#0c4a6e',
+      command: '#0f172a',
       string: '#059669',
-      palette: ['#0c1929', '#e0f2fe', '#0284c7', '#38bdf8', '#7dd3fc', '#64748b', '#ffffff', '#dc2626'],
+      palette: ['#0f172a', '#e2e8f0', '#0284c7', '#38bdf8', '#64748b', '#94a3b8', '#ffffff', '#dc2626'],
     },
     dark: {
-      background: '#0c1929',
-      surface: '#0f2744',
-      border: '#1e3a5f',
+      background: '#0f172a',
+      surface: '#1e293b',
+      border: '#334155',
       prompt: '#38bdf8',
-      command: '#e0f2fe',
+      command: '#f1f5f9',
       string: '#34d399',
-      palette: ['#0c1929', '#0c4a6e', '#1e3a5f', '#0284c7', '#38bdf8', '#94a3b8', '#e0f2fe', '#f87171'],
+      palette: ['#0f172a', '#1e293b', '#334155', '#0284c7', '#38bdf8', '#94a3b8', '#f1f5f9', '#f87171'],
     },
   },
   {
@@ -100,22 +100,22 @@ export const THEME_DEFINITIONS: ThemeDefinition[] = [
     descKey: 'theme.tokyoNightDesc',
     fontSample: 'mono',
     light: {
-      background: '#e6e7ed',
-      surface: '#d5d6db',
-      border: '#969cbd',
-      prompt: '#7847bd',
-      command: '#343b58',
+      background: '#eef0f4',
+      surface: '#ffffff',
+      border: '#d8dbe8',
+      prompt: '#3d59a1',
+      command: '#2d3142',
       string: '#485e30',
-      palette: ['#343b58', '#969cbd', '#346bd3', '#7847bd', '#6172a0', '#d5d6db', '#e6e7ed', '#c64343'],
+      palette: ['#2d3142', '#d8dbe8', '#3d59a1', '#7aa2f7', '#64748b', '#eef0f4', '#ffffff', '#c64343'],
     },
     dark: {
       background: '#1a1b26',
       surface: '#24283b',
       border: '#414868',
-      prompt: '#bb9af7',
-      command: '#c0caf5',
+      prompt: '#7aa2f7',
+      command: '#d5d6e2',
       string: '#9ece6a',
-      palette: ['#1a1b26', '#24283b', '#414868', '#7aa2f7', '#bb9af7', '#565f89', '#c0caf5', '#f7768e'],
+      palette: ['#1a1b26', '#24283b', '#414868', '#7aa2f7', '#bb9af7', '#7a849c', '#d5d6e2', '#f7768e'],
     },
   },
 ]
