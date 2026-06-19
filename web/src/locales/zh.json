@@ -125,7 +125,8 @@
     "tokenDanger": "危险色",
     "tokenSuccess": "成功色",
     "tokenRing": "焦点环",
-    "backgroundHint": "设置全站背景图，并调节主题色遮罩透明度以保证文字可读。",
+    "backgroundHint": "可选：设置全站背景图并调节遮罩透明度；关闭开关后保留配置但不显示。",
+    "backgroundEnable": "启用图片背景",
     "backgroundUrlPlaceholder": "图片 URL 或 /media/... 路径",
     "backgroundUpload": "上传图片",
     "backgroundUploading": "上传中…",
@@ -134,7 +135,8 @@
     "backgroundPasteHint": "可粘贴剪贴板中的图片，或拖拽上传",
     "backgroundOverlay": "遮罩透明度",
     "backgroundOverlayHint": "数值越高背景越接近纯色，越低则图片越清晰",
-    "backgroundPreview": "预览"
+    "backgroundPreview": "预览",
+    "backgroundPreviewOff": "已关闭"
   },
   "codeTheme": {
     "selected": "代码配色：{name}",

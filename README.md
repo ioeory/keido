@@ -12,7 +12,7 @@ Self-hosted blog and quick-note platform with comments, invite-only authors, and
 - **Visibility tiers** — `public`, `password`, or `login`-gated content per post
 - **Multi-author** — authors join via admin-issued invite codes
 - **Task board** — Kanban-style board for admin and authors
-- **Themes** — terminal, classic, ocean, Tokyo Night, custom colors, **custom background image with overlay opacity**, and code highlighting
+- **Themes** — terminal, classic, ocean, Tokyo Night, custom colors, optional custom background image with overlay opacity, and code highlighting
 - **Self-hosted** — SQLite + local storage by default; S3-compatible object storage optional
 - **Decoupled stack** — Go REST API + Vue 3 SPA behind Caddy
 
@@ -62,10 +62,10 @@ Signed-in users can persist preferences under **Account → Appearance**:
 | Theme preset / custom tokens | `theme_style`, `theme_custom` | CSS variables applied on `<html>` |
 | Light / dark / system | `theme_mode` | |
 | Code highlighting | `code_theme` | |
-| **Background image** | `theme_background` | JSON: `{ "imageUrl", "overlayOpacity" }` — overlay keeps text readable |
+| **Background image** | `theme_background` | JSON: `{ "enabled", "imageUrl", "overlayOpacity" }` — optional; disabled state keeps saved settings |
 | Locale | `locale` | `en` / `zh` |
 
-Background images can be uploaded (author media) or set via URL. Overlay opacity is stored locally and synced to the account when logged in.
+Background images are optional: configure under **Account → Appearance**, toggle **Enable image background**, then upload or paste an image. Overlay opacity syncs to your account when logged in.
 
 ### Environment Variables
 

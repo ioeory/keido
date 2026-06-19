@@ -1,6 +1,8 @@
 import { mediaUrl } from '@/lib/mediaUrl'
 
 export interface ThemeBackgroundConfig {
+  /** When false, settings are kept but the image is not applied. */
+  enabled: boolean
   imageUrl: string
   /** Theme background color overlay on the image (0 = image only, 1 = solid theme bg). */
   overlayOpacity: number
@@ -24,7 +26,10 @@ export function parseThemeBackground(raw: string | undefined | null): ThemeBackg
     const data = JSON.parse(raw) as Partial<ThemeBackgroundConfig>
     const imageUrl = typeof data.imageUrl === 'string' ? data.imageUrl.trim() : ''
     if (!imageUrl) return null
+    const enabled =
+      typeof data.enabled === 'boolean' ? data.enabled : true
     return {
+      enabled,
       imageUrl,
       overlayOpacity: normalizeOverlayOpacity(data.overlayOpacity),
     }
@@ -36,6 +41,7 @@ export function parseThemeBackground(raw: string | undefined | null): ThemeBackg
 export function serializeThemeBackground(config: ThemeBackgroundConfig | null): string {
   if (!config?.imageUrl) return ''
   return JSON.stringify({
+    enabled: config.enabled,
     imageUrl: config.imageUrl,
     overlayOpacity: normalizeOverlayOpacity(config.overlayOpacity),
   })
@@ -53,8 +59,12 @@ export function saveThemeBackgroundToStorage(config: ThemeBackgroundConfig | nul
   localStorage.setItem(STORAGE_KEY, serializeThemeBackground(config))
 }
 
+export function isThemeBackgroundActive(config: ThemeBackgroundConfig | null): config is ThemeBackgroundConfig {
+  return Boolean(config?.enabled && config.imageUrl)
+}
+
 export function applyThemeBackground(root: HTMLElement, config: ThemeBackgroundConfig | null) {
-  if (!config?.imageUrl) {
+  if (!isThemeBackgroundActive(config)) {
     root.removeAttribute('data-bg-image')
     root.style.removeProperty('--keido-bg-image')
     root.style.removeProperty('--keido-bg-overlay')

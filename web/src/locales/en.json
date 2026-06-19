@@ -125,7 +125,8 @@
     "tokenDanger": "Danger",
     "tokenSuccess": "Success",
     "tokenRing": "Focus ring",
-    "backgroundHint": "Set a site-wide background image and adjust the theme overlay so text stays readable.",
+    "backgroundHint": "Optional: set a site-wide background and overlay opacity. Turn off to keep settings without applying.",
+    "backgroundEnable": "Enable image background",
     "backgroundUrlPlaceholder": "Image URL or /media/... path",
     "backgroundUpload": "Upload image",
     "backgroundUploading": "Uploading…",
@@ -134,7 +135,8 @@
     "backgroundPasteHint": "Paste from clipboard or upload an image file",
     "backgroundOverlay": "Overlay opacity",
     "backgroundOverlayHint": "Higher values look more like a solid theme; lower values show more of the image",
-    "backgroundPreview": "Preview"
+    "backgroundPreview": "Preview",
+    "backgroundPreviewOff": "Off"
   },
   "codeTheme": {
     "selected": "Code theme: {name}",

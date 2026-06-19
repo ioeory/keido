@@ -1145,6 +1145,19 @@
     gap: 0.875rem;
   }
 
+  .appearance-bg-enable {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .appearance-bg-preview-inactive::after {
+    opacity: 0.95;
+  }
+
+  .appearance-bg-preview-inactive .appearance-bg-preview-label {
+    color: var(--keido-muted);
+  }
+
   .appearance-bg-lead {
     margin: 0;
     font-size: 0.8125rem;

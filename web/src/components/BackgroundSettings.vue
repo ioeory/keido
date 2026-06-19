@@ -29,13 +29,29 @@ watch(
   },
 )
 
+const backgroundEnabled = computed({
+  get: () => app.themeBackground?.enabled ?? false,
+  set: (enabled: boolean) => {
+    const imageUrl = app.themeBackground?.imageUrl ?? urlDraft.value.trim()
+    if (!imageUrl) return
+    commit({
+      enabled,
+      imageUrl,
+      overlayOpacity: app.themeBackground?.overlayOpacity ?? THEME_BG_OVERLAY_DEFAULT,
+    })
+  },
+})
+
 const overlayPercent = computed({
   get: () =>
     Math.round((app.themeBackground?.overlayOpacity ?? THEME_BG_OVERLAY_DEFAULT) * 100),
   set: (pct: number) => {
     const clamped = Math.min(100, Math.max(0, pct))
+    const imageUrl = app.themeBackground?.imageUrl ?? urlDraft.value.trim()
+    if (!imageUrl) return
     commit({
-      imageUrl: app.themeBackground?.imageUrl ?? urlDraft.value.trim(),
+      enabled: app.themeBackground?.enabled ?? false,
+      imageUrl,
       overlayOpacity: clamped / 100,
     })
   },
@@ -46,7 +62,8 @@ const previewUrl = computed(() => {
   return raw ? mediaUrl(raw) : ''
 })
 
-const hasBackground = computed(() => Boolean(app.themeBackground?.imageUrl))
+const hasImage = computed(() => Boolean(app.themeBackground?.imageUrl || urlDraft.value.trim()))
+const isActive = computed(() => Boolean(app.themeBackground?.enabled && app.themeBackground?.imageUrl))
 
 function commit(config: ThemeBackgroundConfig | null) {
   if (!config?.imageUrl.trim()) {
@@ -54,6 +71,7 @@ function commit(config: ThemeBackgroundConfig | null) {
     return
   }
   app.setThemeBackground({
+    enabled: config.enabled,
     imageUrl: config.imageUrl.trim(),
     overlayOpacity: config.overlayOpacity,
   })
@@ -67,6 +85,7 @@ function applyUrl() {
     return
   }
   commit({
+    enabled: app.themeBackground?.enabled ?? true,
     imageUrl,
     overlayOpacity: app.themeBackground?.overlayOpacity ?? THEME_BG_OVERLAY_DEFAULT,
   })
@@ -79,6 +98,7 @@ async function applyFile(file: File) {
     const imageUrl = await uploadAuthorImage(file)
     urlDraft.value = imageUrl
     commit({
+      enabled: true,
       imageUrl,
       overlayOpacity: app.themeBackground?.overlayOpacity ?? THEME_BG_OVERLAY_DEFAULT,
     })
@@ -113,17 +133,29 @@ function clearBackground() {
 
 <template>
   <div class="appearance-bg-settings" @paste="onPaste">
+    <label class="appearance-option appearance-bg-enable">
+      <input
+        v-model="backgroundEnabled"
+        type="checkbox"
+        class="appearance-checkbox"
+        :disabled="!hasImage"
+      />
+      <span>{{ t('theme.backgroundEnable') }}</span>
+    </label>
     <p class="appearance-bg-lead">{{ t('theme.backgroundHint') }}</p>
 
     <div
       v-if="previewUrl"
       class="appearance-bg-preview"
+      :class="{ 'appearance-bg-preview-inactive': !isActive }"
       :style="{
         backgroundImage: `url(${previewUrl})`,
         '--preview-overlay': app.themeBackground?.overlayOpacity ?? THEME_BG_OVERLAY_DEFAULT,
       }"
     >
-      <span class="appearance-bg-preview-label">{{ t('theme.backgroundPreview') }}</span>
+      <span class="appearance-bg-preview-label">
+        {{ isActive ? t('theme.backgroundPreview') : t('theme.backgroundPreviewOff') }}
+      </span>
     </div>
 
     <div class="appearance-bg-fields">
@@ -154,7 +186,7 @@ function clearBackground() {
           {{ uploading ? t('theme.backgroundUploading') : t('theme.backgroundUpload') }}
         </Button>
         <Button
-          v-if="hasBackground || urlDraft"
+          v-if="hasImage"
           type="button"
           variant="ghost"
           size="sm"
@@ -183,7 +215,7 @@ function clearBackground() {
         class="appearance-bg-slider"
         :min="Math.round(THEME_BG_OVERLAY_MIN * 100)"
         :max="Math.round(THEME_BG_OVERLAY_MAX * 100)"
-        :disabled="!hasBackground"
+        :disabled="!hasImage"
       />
       <span class="appearance-bg-overlay-hint">{{ t('theme.backgroundOverlayHint') }}</span>
     </label>

@@ -134,7 +134,15 @@ export const useAppStore = defineStore('app', {
     },
 
     setThemeBackground(background: ThemeBackgroundConfig | null) {
-      this.themeBackground = background?.imageUrl ? background : null
+      if (!background?.imageUrl?.trim()) {
+        this.themeBackground = null
+      } else {
+        this.themeBackground = {
+          enabled: background.enabled,
+          imageUrl: background.imageUrl.trim(),
+          overlayOpacity: background.overlayOpacity,
+        }
+      }
       saveThemeBackgroundToStorage(this.themeBackground)
       applyTheme(this.themeMode, this.themeStyle, this.codeTheme, this.themeCustom, this.themeBackground)
       this.persistUserSettings()
